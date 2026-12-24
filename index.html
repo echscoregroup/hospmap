@@ -19,7 +19,7 @@ button:disabled{background:#d9d9d9;color:#888;border-color:#bbb;cursor:not-allow
 <p id="rep" style="background:#e8b93c;margin:0;padding:5px;font-size:13px"></p>
 <div id="cp"></div>
 <div style="padding:10px"><b id="nh"></b><ol id="list"></ol><div id="pager2"></div></div>
-<p style="padding:0 10px"><small id="note2"><b>Details are from the ECHS website. These may change at any time. Please confirm with echs.gov.in website.</b></small></p><p style="padding:0 10px;color:#666"><small id="ver">Page v4.7</small></p>
+<p style="padding:0 10px"><small id="note2"><b>Details are from the ECHS website. These may change at any time. Please confirm with echs.gov.in website.</b></small></p><p style="padding:0 10px;color:#666"><small id="ver">Page v4.8</small></p>
 <script>
 const C={MS:['Multi / Super speciality','#0b1f4b'],EY:['Eye','#0a6b4c'],DN:['Dental','#6b3fa0'],LB:['Lab / diagnostic','#9a4d00'],AY:['AYUSH','#47700c']};
 //P-START
@@ -87,12 +87,14 @@ function nudge(B,W,T){
 }
 
 function showTip(el,text,x,y){if(tip)tip.remove();tip=document.createElement('div');tip.className='tip';tip.textContent=text;tip.style.left=Math.min(x,$('cp').clientWidth-160)+'px';tip.style.top=(y+8)+'px';$('cp').append(tip)}
-function compass(a,nb){const el=$('cp');el.innerHTML='';const W=el.clientWidth,T=el.clientHeight,cx=W/2,cy=T/2;
+function compass(a,nb,g=0){const el=$('cp');if(!g)el.style.height='';el.innerHTML='';const W=el.clientWidth,T=el.clientHeight,cx=W/2,cy=T/2;
  const max=Math.max(...a.map(km),0.1),R=Math.min(W,T)/2-25,tight=max<0.5,r=d=>tight?0:Math.sqrt(d/max)*R;
  const B=a.map((h,i)=>{let px=cx+r(km(h))*Math.sin(ang(h)),py=cy-r(km(h))*Math.cos(ang(h));return{h,px,py,x:px,y:py,...size(h)}});
  const bx=B.slice(0,nb);
+ if(!tight){const cl=bx.filter(b=>km(b.h)<0.3);if(cl.length>3){const q0=Math.min(W,T)/2-45;cl.forEach((b,i)=>{const t=i*2*Math.PI/cl.length,q=q0*(cl.length>8&&i%2?.95:.62);b.x=cx+q*Math.cos(t)*1.3;b.y=cy+q*Math.sin(t)*.8})}}
  if(tight)bx.forEach((b,i)=>{const t=i*2*Math.PI/bx.length,q=R*(bx.length>10&&i%2?.95:.6);b.x=cx+q*Math.cos(t);b.y=cy+q*Math.sin(t)*.8});
  nudge([{x:cx,y:cy+8,w:Math.max(60,ref.length*8+12),ht:46,fix:1},...bx],W,T);
+ if(g<4&&bx.some((u,i)=>bx.some((v,j)=>j>i&&(u.w+v.w)/2-Math.abs(v.x-u.x)>2&&(u.ht+v.ht)/2-Math.abs(v.y-u.y)>2))){el.style.height=Math.round(T*1.25)+'px';return compass(a,nb,g+1)}
  let s=`<svg width="${W}" height="${T}">`;
  if(!tight)[2,5,10,20,50,100,200,400].filter(d=>d<=max*1.1).forEach(d=>s+=`<circle cx="${cx}" cy="${cy}" r="${r(d)}" fill="none" stroke="#bbb" stroke-dasharray="4"/><text x="${cx+3}" y="${cy-r(d)-2}" font-size="11" fill="#666">${d} km</text>`);
  [['N',cx,14],['S',cx,T-5],['W',10,cy],['E',W-12,cy]].forEach(([t,x,y])=>s+=`<text x="${x}" y="${y}" text-anchor="middle" font-weight="bold" fill="#0b1f4b">${t}</text>`);
@@ -149,8 +151,8 @@ else(async()=>{try{const pm=(location.search.match(/[?&]centres=([A-Za-z0-9_.-]+
  if(cf!=='centres.csv'){const b=document.createElement('p');b.style.cssText='background:#d8322d;color:#fff;margin:0;padding:5px;font-size:13px;font-weight:bold';b.textContent='PREVIEW: reading '+cf+'. Other visitors still see centres.csv.';document.body.insertBefore(b,document.body.firstChild)}
  const cs=rowsOf(await get(cf)).slice(1).filter(r=>r[0]);
  $('rc').innerHTML='<option value="">Choose a Regional Centre</option>'+cs.map((c,i)=>`<option value="${i}">${esc(c[1])}</option>`).join('');
- const go=async()=>{if($('rc').value===''){H=[];P=[];mode='H';useLoc=false;mine=null;$('pl').innerHTML='<option value="">Choose a town</option>';$('ttl').textContent='Empanelled hospitals and polyclinics';$('rep').textContent='';$('ver').textContent='Page v4.7';setNote('');show();return}const c=cs[$('rc').value];$('ttl').textContent='Regional Centre '+c[1];mine=null;
-  start(await get(c[2]),c[5]?await get(c[5]):null,await get(c[3]),c[4],[c[6],c[7],c[8]]);$('ver').textContent='Page v4.7 | Hospitals: '+c[2]+(c[5]?' | Polyclinics: '+c[5]:'')+' | Updated '+c[4]};
+ const go=async()=>{if($('rc').value===''){H=[];P=[];mode='H';useLoc=false;mine=null;$('pl').innerHTML='<option value="">Choose a town</option>';$('ttl').textContent='Empanelled hospitals and polyclinics';$('rep').textContent='';$('ver').textContent='Page v4.8';setNote('');show();return}const c=cs[$('rc').value];$('ttl').textContent='Regional Centre '+c[1];mine=null;
+  start(await get(c[2]),c[5]?await get(c[5]):null,await get(c[3]),c[4],[c[6],c[7],c[8]]);$('ver').textContent='Page v4.8 | Hospitals: '+c[2]+(c[5]?' | Polyclinics: '+c[5]:'')+' | Updated '+c[4]};
  $('rc').onchange=go;await go();
  if(/[?&]checkall/i.test(location.search)){const rows=[];for(const c of cs){try{start(await get(c[2]),c[5]?await get(c[5]):null,await get(c[3]),c[4],[c[6],c[7],c[8]]);const hp=H.filter(h=>h.lat).length,pp=P.filter(h=>h.lat).length,ok=H.length>0&&hp===H.length&&pp===P.length;rows.push([c[1],H.length,hp,P.length,pp,ok])}catch(e){rows.push([c[1],0,0,0,0,false])}}
   H=[];P=[];$('rc').value='';await go();
