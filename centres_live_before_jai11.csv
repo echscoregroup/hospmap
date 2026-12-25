@@ -1,0 +1,32 @@
+code,name,file,areas,updated,pcfile,lat,lon,ref
+ahm,Ahmedabad,rc_ahm_v1.0.xlsx,areas_ahm.csv,23-12-2026,pc_ahm_v1.0.xlsx,23.026,72.601,Ahmedabad Railway Station
+alh,Allahabad,rc_alh_v1.0.xlsx,areas_alh.csv,23-12-2026,pc_alh_v1.0.xlsx,25.442,81.833,Prayagraj Junction Railway Station
+amb,Ambala,rc_amb_v1.0.xlsx,areas_amb_v1.1.csv,25-12-2026,pc_amb_v1.1.xlsx,30.362,76.832,Ambala Cantt Railway Station
+blr,Bangalore,rc_blr_v1.0.xlsx,areas_blr.csv,13-12-2026,pc_blr_v1.0.xlsx,12.976,77.603,MG Road
+bar,Bareilly,rc_bar_v1.0.xlsx,areas_bar.csv,24-12-2026,pc_bar_v1.0.xlsx,28.352,79.421,Bareilly Junction Railway Station
+bhu,Bhubaneswar,rc_bhu_v1.0.xlsx,areas_bhu.csv,24-12-2026,pc_bhu_v1.0.xlsx,20.267,85.843,Bhubaneswar Railway Station
+cdm,Chandimandir,rc_cdm_v1.0.xlsx,areas_cdm.csv,24-12-2026,pc_cdm_v1.0.xlsx,30.715,76.878,Chandimandir Cantonment
+che,Chennai,rc_che_v1.0.xlsx,areas_che.csv,20-12-2026,pc_che_v1.0.xlsx,13.083,80.271,Chennai Central
+coi,Coimbatore,rc_coi_v1.0.xlsx,areas_coi.csv,24-12-2026,pc_coi_v1.0.xlsx,11.000,76.966,Coimbatore Junction Railway Station
+ddn,Dehradun,rc_ddn_v1.0.xlsx,areas_ddn.csv,24-12-2026,pc_ddn_v1.0.xlsx,30.317,78.032,Dehradun Clock Tower
+del,Delhi I,rc_del_v1.0.xlsx,areas_del.csv,15-12-2026,pc_del_v1.1.xlsx,28.632,77.220,Connaught Place
+dl2,Delhi II,rc_dl2_v1.0.xlsx,areas_dl2.csv,25-12-2026,pc_dl2_v1.0.xlsx,28.632,77.220,Connaught Place
+guw,Guwahati,rc_guw_v1.0.xlsx,areas_guw.csv,24-12-2026,pc_guw_v1.0.xlsx,26.182,91.751,Guwahati Railway Station
+his,Hisar,rc_his_v1.0.xlsx,areas_his.csv,24-12-2026,pc_his_v1.0.xlsx,29.149,75.722,Hisar Railway Station
+jab,Jabalpur,rc_jab_v1.0.xlsx,areas_jab.csv,24-12-2026,pc_jab_v1.0.xlsx,23.165,79.935,Jabalpur Railway Station
+jai,Jaipur,rc_jai_v1.0.xlsx,areas_jai.csv,24-12-2026,pc_jai_v1.0.xlsx,26.919,75.788,Jaipur Junction Railway Station
+jal,Jalandhar,rc_jal_v1.0.xlsx,areas_jal.csv,24-12-2026,pc_jal_v1.0.xlsx,31.329,75.569,Jalandhar City Railway Station
+jam,Jammu,rc_jam_v1.0.xlsx,areas_jam.csv,24-12-2026,pc_jam_v1.0.xlsx,32.711,74.866,Jammu Tawi Railway Station
+koc,Kochi,rc_koc_v1.0.xlsx,areas_koc.csv,24-12-2026,pc_koc_v1.0.xlsx,9.968,76.285,Ernakulam Junction Railway Station
+kol,Kolkata,rc_kol_v1.0.xlsx,areas_kol.csv,24-12-2026,pc_kol_v1.0.xlsx,22.584,88.343,Howrah Junction Railway Station
+luc,Lucknow,rc_luc_v1.0.xlsx,areas_luc.csv,25-12-2026,pc_luc_v1.0.xlsx,26.832,80.919,Lucknow Charbagh Railway Station
+mum,Mumbai,rc_mum_v1.0.xlsx,areas_mum.csv,20-12-2026,pc_mum_v1.0.xlsx,18.940,72.836,Chhatrapati Shivaji Terminus
+nag,Nagpur,rc_nag_v1.0.xlsx,areas_nag.csv,25-12-2026,pc_nag_v1.0.xlsx,21.153,79.088,Nagpur Railway Station
+nep,Nepal,rc_nep_v1.0.xlsx,areas_nep.csv,25-12-2026,pc_nep_v1.0.xlsx,27.704,85.314,Kathmandu Tribhuvan Airport
+pat,Patna,rc_pat_v1.0.xlsx,areas_pat.csv,25-12-2026,pc_pat_v1.0.xlsx,25.602,85.138,Patna Junction Railway Station
+pun,Pune,rc_pun_v1.0.xlsx,areas_pun.csv,25-12-2026,pc_pun_v1.0.xlsx,18.529,73.874,Pune Junction Railway Station
+ran,Ranchi,rc_ran_v1.0.xlsx,areas_ran.csv,25-12-2026,pc_ran_v1.1.xlsx,23.343,85.331,Ranchi Railway Station
+sec,Secunderabad,rc_sec_v1.0.xlsx,areas_sec.csv,25-12-2026,pc_sec_v1.0.xlsx,17.434,78.501,Secunderabad Railway Station
+tri,Trivandrum,rc_tri_v1.0.xlsx,areas_tri.csv,25-12-2026,pc_tri_v1.0.xlsx,8.487,76.952,Thiruvananthapuram Central Railway Station
+vis,Visakhapatnam,rc_vis_v1.0.xlsx,areas_vis.csv,25-12-2026,pc_vis_v1.0.xlsx,17.722,83.288,Visakhapatnam Railway Station
+yol,Yol,rc_yol_v1.0.xlsx,areas_yol.csv,25-12-2026,pc_yol_v1.0.xlsx,32.165,76.210,Yol Cantonment
