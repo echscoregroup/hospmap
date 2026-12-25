@@ -1,7 +1,7 @@
 code,name,file,areas,updated,pcfile,lat,lon,ref
 ahm,Ahmedabad,rc_ahm_v1.0.xlsx,areas_ahm.csv,23-12-2026,pc_ahm_v1.0.xlsx,23.026,72.601,Ahmedabad Railway Station
 alh,Allahabad,rc_alh_v1.0.xlsx,areas_alh.csv,23-12-2026,pc_alh_v1.0.xlsx,25.442,81.833,Prayagraj Junction Railway Station
-amb,Ambala,rc_amb_v1.0.xlsx,areas_amb.csv,24-12-2026,pc_amb_v1.0.xlsx,30.362,76.832,Ambala Cantt Railway Station
+amb,Ambala,rc_amb_v1.0.xlsx,areas_amb_v1.1.csv,25-12-2026,pc_amb_v1.1.xlsx,30.362,76.832,Ambala Cantt Railway Station
 blr,Bangalore,rc_blr_v1.0.xlsx,areas_blr.csv,13-12-2026,pc_blr_v1.0.xlsx,12.976,77.603,MG Road
 bar,Bareilly,rc_bar_v1.0.xlsx,areas_bar.csv,24-12-2026,pc_bar_v1.0.xlsx,28.352,79.421,Bareilly Junction Railway Station
 bhu,Bhubaneswar,rc_bhu_v1.0.xlsx,areas_bhu.csv,24-12-2026,pc_bhu_v1.0.xlsx,20.267,85.843,Bhubaneswar Railway Station
