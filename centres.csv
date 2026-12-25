@@ -9,7 +9,7 @@ cdm,Chandimandir,rc_cdm_v1.0.xlsx,areas_cdm.csv,24-12-2026,pc_cdm_v1.0.xlsx,30.7
 che,Chennai,rc_che_v1.0.xlsx,areas_che.csv,20-12-2026,pc_che_v1.0.xlsx,13.083,80.271,Chennai Central
 coi,Coimbatore,rc_coi_v1.0.xlsx,areas_coi.csv,24-12-2026,pc_coi_v1.0.xlsx,11.000,76.966,Coimbatore Junction Railway Station
 ddn,Dehradun,rc_ddn_v1.0.xlsx,areas_ddn.csv,24-12-2026,pc_ddn_v1.0.xlsx,30.317,78.032,Dehradun Clock Tower
-del,Delhi I,rc_del_v1.0.xlsx,areas_del.csv,15-12-2026,pc_del_v1.1.xlsx,28.632,77.220,Connaught Place
+del,Delhi I,rc_del_v1.0.xlsx,areas_del_v1.1.csv,15-12-2026,pc_del_v1.1.xlsx,28.632,77.220,Connaught Place
 dl2,Delhi II,rc_dl2_v1.0.xlsx,areas_dl2.csv,25-12-2026,pc_dl2_v1.0.xlsx,28.632,77.220,Connaught Place
 guw,Guwahati,rc_guw_v1.0.xlsx,areas_guw.csv,24-12-2026,pc_guw_v1.0.xlsx,26.182,91.751,Guwahati Railway Station
 his,Hisar,rc_his_v1.0.xlsx,areas_his_v1.1.csv,24-12-2026,pc_his_v1.0.xlsx,29.149,75.722,Hisar Railway Station
