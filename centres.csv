@@ -24,3 +24,8 @@ nag,Nagpur,rc_nag_v1.0.xlsx,areas_nag.csv,25-12-2026,pc_nag_v1.0.xlsx,21.153,79.
 nep,Nepal,rc_nep_v1.0.xlsx,areas_nep.csv,25-12-2026,pc_nep_v1.0.xlsx,27.704,85.314,Kathmandu Tribhuvan Airport
 pat,Patna,rc_pat_v1.0.xlsx,areas_pat.csv,25-12-2026,pc_pat_v1.0.xlsx,25.602,85.138,Patna Junction Railway Station
 pun,Pune,rc_pun_v1.0.xlsx,areas_pun.csv,25-12-2026,pc_pun_v1.0.xlsx,18.529,73.874,Pune Junction Railway Station
+ran,Ranchi,rc_ran_v1.0.xlsx,areas_ran.csv,25-12-2026,pc_ran_v1.1.xlsx,23.343,85.331,Ranchi Railway Station
+sec,Secunderabad,rc_sec_v1.0.xlsx,areas_sec.csv,25-12-2026,pc_sec_v1.0.xlsx,17.434,78.501,Secunderabad Railway Station
+tri,Trivandrum,rc_tri_v1.0.xlsx,areas_tri.csv,25-12-2026,pc_tri_v1.0.xlsx,8.487,76.952,Thiruvananthapuram Central Railway Station
+vis,Visakhapatnam,rc_vis_v1.0.xlsx,areas_vis.csv,25-12-2026,pc_vis_v1.0.xlsx,17.722,83.288,Visakhapatnam Railway Station
+yol,Yol,rc_yol_v1.0.xlsx,areas_yol.csv,25-12-2026,pc_yol_v1.0.xlsx,32.165,76.210,Yol Cantonment
