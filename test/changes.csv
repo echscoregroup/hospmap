@@ -2,10 +2,16 @@ rc,kind,change,name,town,date,old,new
 Bangalore,Hospital,ADDRESS CHANGED,ASTER RV HOSPITAL (A UNIT OF ASTER DM HEALTH CARE,BANGALORE,2026-12-26,CA-37 24TH MAIN 1ST PHASE J.P. NAGAR 1) NA,CA-37 24TH MAIN 1ST PHASE JAYNAGARR 666777 1) NA
 Bangalore,Hospital,PHONE CHANGED,ASTER RV HOSPITAL (A UNIT OF ASTER DM HEALTH CARE,BANGALORE,2026-12-26,8022040400,9999911111
 Bangalore,Hospital,EMAIL CHANGED,AYURVAID HOSPITALS,BANGALORE,2026-12-26,domlur@ayurvaid.com,testdomlur@ayurvaid.com
+Bangalore,Hospital,ADDRESS CHANGED,NEUBERG DIAGNOSTICS PRIVATE LIMITED,BENGALURU,2026-12-26,"ANAND TOWER, #54,BOWRING HOSPITAL ROAD, SHIVAJINAGAR 1) NA","ANAND TOWER, #54,BOWRING HOSPITAL ROAD, SHIVAJINAGAR"
 Bangalore,Hospital,RENAMED,ASTER CMI (TESTING) HOSPITAL (A UNIT OF ASTER DM HEALTH CARE,BANGALORE,2026-12-26,ASTER CMI HOSPITAL (A UNIT OF ASTER DM HEALTH CARE,ASTER CMI (TESTING) HOSPITAL (A UNIT OF ASTER DM HEALTH CARE
+Bangalore,Hospital,REMOVED,DR LAL PATHLABS LTD,BANGALORE,2026-12-26,"17 /1 , OUTER RING ROAD KADUBEESANAHALLI, OPP CESSNA BUSINESS PARK VARTHUR ,HOBLI 1) NA",not on the ECHS list now
+Bangalore,Hospital,REMOVED,SANKARA EYE HOSPITAL - BANGALORE,BANGALORE,2026-12-26,"SANKARA EYE HOSPITAL, VARTHUR MAIN ROAD, KUNDALAHALLI GATE 1) NA",not on the ECHS list now
+Bangalore,Hospital,REMOVED,SHEKAR EYE HOSPITAL (A UNIT OF VARASIDDI HOSPITALS,BANGALORE,2026-12-26,"# 633, 100 FEET RING ROAD DR. PUNEET RAJKUMAR ROAD J.P. NAGAR 3RD PHASE 1) NA",not on the ECHS list now
+Bangalore,Hospital,NEW,DUMMY TEST EH,BENGALURU,2026-12-26,not in earlier list,AIRPORT ROAD BANGALORE 555666 1) NA
 Bangalore,Polyclinic,ADDRESS CHANGED,Bangalore (U),,2026-12-26,"ECHS Polyclinic Banglore (U),C/o Command Hosp Air Force Agram Post,Bangalore - 560007","ECHS Polyclinic Banglore (U), CHAFB ,Bangalore - 888666"
 Bangalore,Polyclinic,EMAIL CHANGED,Bangalore (U),,2026-12-26,bangalore@echs.gov.in,bangaloreurban@gmail.com
-Bangalore,Polyclinic,PHONE CHANGED,Bijapur,,2026-12-26,8277575330,9880062088
-Bangalore,Polyclinic,EMAIL CHANGED,Bijapur,,2026-12-26,bijapur@echs.gov.in,"bijapur@echs.gov.in, echs.bijapur@yahoo.in"
 Bangalore,Polyclinic,PHONE CHANGED,Kolar,,2026-12-26,"8547746117, 9448642937",9999900000
 Bangalore,Polyclinic,RENAMED,Mangalore (KARNATAKA),,2026-12-26,Mangalore,Mangalore (KARNATAKA)
+Bangalore,Polyclinic,REMOVED,Bijapur,,2026-12-26,"ECHS Polyclinic Bijapur, H.NO.415/B/63, Datta Nivas, Near Dist Session Court, Navaraspur Colony, Vijaypur-586109",not on the ECHS list now
+Bangalore,Polyclinic,REMOVED,Bagalkot,,2026-12-26,"ECHS Polyclinc Bagalkot, c/o Sanjeevini Lajmi Hospital, 1st Floor Sector No-21 Near Fire office Behind New Bus Stand, Navanagar, Bagalkot-587103",not on the ECHS list now
+Bangalore,Polyclinic,NEW,NEW TESTING pc,,2026-12-26,not in earlier list,22 ABCD ROAD DUMMYCITY 333333
