@@ -1,0 +1,6 @@
+rc,kind,change,name,town,date,old,new
+Bangalore,Hospital,NEW,FORTIS HOSPITALS LIMITED - BENGALURU,BENGALURU,2026-12-26,not in earlier list,test address
+Bangalore,Hospital,ADDRESS CHANGED,NEUBERG DIAGNOSTICS PRIVATE LIMITED,BENGALURU,2026-12-24,old,new
+Bangalore,Hospital,RENAMED,JAIN DENTAL CENTRE - BANGALORE,BENGALURU,2026-12-20,OLD EYE HOSPITAL NAME,JAIN DENTAL CENTRE
+Bangalore,Hospital,REMOVED,SOME OLD TEST HOSPITAL,BENGALURU,2026-12-10,old address,not on the ECHS list now
+Bangalore,Polyclinic,EMAIL CHANGED,Yelahanka (Bangalore),,2026-12-25,old@x,new@x
