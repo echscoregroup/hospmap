@@ -66,8 +66,9 @@ function polys(rows,areas){const A=areas.filter(r=>clean(r[0])=='PC'),T=areas.fi
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let CHGALL=[],CHG=[];
 const dAgo=d=>(Date.now()-new Date(d+'T00:00:00'))/864e5,dmy=d=>d.split('-').reverse().join('-');
-const tg=(name,kind)=>isNew(name,kind)?'<span class="tg n">NEW \u00b7 '+dmy(CHG.filter(c=>c.kind==kind&&norm(c.name)==norm(name)&&/^NEW/.test(c.change)).slice(-1)[0].date)+'</span>':'';
-const isNew=(name,kind)=>CHG.some(c=>c.kind==kind&&norm(c.name)==norm(name)&&/^NEW/.test(c.change)&&dAgo(c.date)<=30);
+const chOf=(name,kind)=>CHG.filter(c=>c.kind==kind&&norm(c.name)==norm(name)&&/^(NEW|RENAMED)/.test(c.change)&&dAgo(c.date)<=30).slice(-1)[0];
+const isNew=(name,kind)=>!!chOf(name,kind);
+const tg=(name,kind)=>{const c=chOf(name,kind);return c?'<span class="tg n">'+(/^RENAMED/.test(c.change)?'NEW NAME':'NEW')+' \u00b7 '+dmy(c.date)+'</span>':''};
 const gone=()=>{$('chg').innerHTML=''};
 let selK=null,H=[],P=[],centre={},ST={},DEF=[12.976,77.603],mine=null,useLoc=false,mode='H',isMap=false,map,layer,home=null,ref='',tip=null;
 $('cat').innerHTML='<option value="">All categories</option>'+Object.entries(C).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
