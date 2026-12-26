@@ -66,9 +66,9 @@ function polys(rows,areas){const A=areas.filter(r=>clean(r[0])=='PC'),T=areas.fi
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let CHGALL=[],CHG=[];
 const dAgo=d=>(Date.now()-new Date(d+'T00:00:00'))/864e5,dmy=d=>d.split('-').reverse().join('-');
-const tg=(name,kind)=>{const k=norm(name),L=CHG.filter(c=>c.kind==kind&&norm(c.name)==k&&!/^REMOVED/.test(c.change)&&dAgo(c.date)<=(/^NEW/.test(c.change)?30:60));if(!L.length)return'';const t=[];L.forEach(c=>{let x=/^NEW/.test(c.change)?'NEW':/^RENAMED/.test(c.change)?'RENAMED (earlier name: '+esc(c.old)+')':'UPDATED: '+c.change.replace(/ CHANGED.*/,'').toLowerCase();if(!t.includes(x))t.push(x)});return t.map(x=>'<span class="tg'+(x=='NEW'?' n':'')+'">'+x+' \u00b7 '+dmy(L[L.length-1].date)+'</span>').join('')};
+const tg=(name,kind)=>isNew(name,kind)?'<span class="tg n">NEW \u00b7 '+dmy(CHG.filter(c=>c.kind==kind&&norm(c.name)==norm(name)&&/^NEW/.test(c.change)).slice(-1)[0].date)+'</span>':'';
 const isNew=(name,kind)=>CHG.some(c=>c.kind==kind&&norm(c.name)==norm(name)&&/^NEW/.test(c.change)&&dAgo(c.date)<=30);
-const gone=()=>{const L=CHG.filter(c=>/^REMOVED/.test(c.change)&&dAgo(c.date)<=30);$('chg').innerHTML=L.map(c=>'<div><b>No longer on the ECHS list from '+dmy(c.date)+':</b> '+esc(c.name)+(c.kind=='Polyclinic'?' Polyclinic':'')+(c.change.includes('(')?' <small>'+esc(c.change.slice(c.change.indexOf('(')))+'</small>':'')+'</div>').join('')};
+const gone=()=>{$('chg').innerHTML=''};
 let selK=null,H=[],P=[],centre={},ST={},DEF=[12.976,77.603],mine=null,useLoc=false,mode='H',isMap=false,map,layer,home=null,ref='',tip=null;
 $('cat').innerHTML='<option value="">All categories</option>'+Object.entries(C).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 const rad=Math.PI/180,LL=(a,b)=>({lat:a,lng:b}),km=h=>{const R=6371,dl=(h.lat-home.lat)*rad,dn=(h.lon-home.lng)*rad,x=Math.sin(dl/2)**2+Math.cos(home.lat*rad)*Math.cos(h.lat*rad)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
