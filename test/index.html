@@ -37,6 +37,7 @@ function parse(rows){const out=[];let place='',h=null,on=false;
  for(const r of rows){const [a,b,c,d,e,f]=[0,1,2,3,4,5].map(i=>clean(r[i]));
   if(a=='Sr.No'){on=true;continue} if(!on)continue;
   if(a&&!b&&isNaN(a)){place=MERGE[a.toUpperCase()]||a.toUpperCase();h=null;continue}
+  if(a&&!b&&!isNaN(a)){h=null;continue}
   if(a&&b){h={place,full:b,ad:[],ct:[],to:f,fac:''};out.push(h)} if(!h)continue;
   if(/^1\)/.test(c)){if(!/^1\)\s*NA/.test(c))h.fac=c}else if(c)h.ad.push(c.replace(/,\s*$/,''));
   if(d)h.ct.push(d);}
