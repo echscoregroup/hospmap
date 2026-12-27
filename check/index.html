@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ECHS MAP - Change Finder v1.10</title>
+<title>ECHS MAP - Change Finder v1.11</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;color:#1b2430;font-size:16px}
 header{background:#0b2447;color:#fff;padding:16px 20px;border-bottom:5px solid #c9a227}
@@ -58,7 +58,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 
 <div id="out"></div>
 </main>
-<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.10</footer>
+<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.11</footer>
 <script src="../xlsx.full.min.js"></script><script src="core.js"></script>
 <script>
 var TEST=/[?&]test=1/.test(location.search),PFX=TEST?'../test/':'../';var C=ECHSCORE,CEN=[],FILES=[],$=function(i){return document.getElementById(i)};
@@ -133,7 +133,7 @@ $('go').onclick=function(){
    [['Hospital',eh,base[0],C.loadEH,'eh','tEH'],['Polyclinic',pc,base[1],C.loadPC,'pc','tPC']].forEach(function(p){
     if(!p[1])return;var o=p[3](p[2],notes),n=p[3](p[1].rows,notes),ch=C.compare(o.list,n.list),typed=$(p[5]).value;
     ch.forEach(function(x){x.kind=p[0]});
-    var s=C.check(p[0].toLowerCase(),o.list,n.list);s.forEach(function(m){stops.push(m)});
+    var s=C.check(p[0].toLowerCase(),o.list,n.list);s.forEach(function(m){cautions.push(m)});
     var nw=ch.filter(function(x){return x.c=='NEW'}).length,rm=ch.filter(function(x){return x.c=='REMOVED'}).length;
     cnt[p[0]]={old:o.list.length,now:n.list.length,nw:nw,rm:rm,last:n.lastSerial,typed:typed};
     lines.push([n.list.length==o.list.length?'g':'a',(p[0]=='Hospital'?'Empanelled Hospital':'Polyclinic')+' list read: '+n.list.length+' entries (my map has '+o.list.length+').']);
@@ -147,7 +147,7 @@ $('go').onclick=function(){
     all=all.concat(ch)});
    if(!all.length&&!stops.length)lines.push(['g','No difference found between the ECHS list and our map list.']);
    var tot=(cnt.Hospital?cnt.Hospital.old:0)+(cnt.Polyclinic?cnt.Polyclinic.old:0);
-   if(all.length>0.3*Math.max(1,tot))stops.push('Too many changes found ('+all.length+'). This usually means the file layout changed or the copy is wrong, not the hospitals.');
+   if(all.length>0.3*Math.max(1,tot))cautions.push('Many changes found ('+all.length+'), more than 30 percent of the entries in the list. Please check they are what you expected. It can also mean the file layout changed or the copy is wrong.');
   }catch(e){if(e instanceof C.LayoutError)stops.push(e.message);else stops.push('Something unexpected went wrong: '+e.message)}
   notes.forEach(function(m){lines.push(['a',m])});
   show(c,all,cnt,lines,stops,cautions)}).catch(function(e){$('out').innerHTML='<div class="banner stop">STOP. '+esc(e.message)+'<small>Check the internet and try again.</small></div>'})};
