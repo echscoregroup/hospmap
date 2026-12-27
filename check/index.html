@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ECHS MAP - Change Finder v1.8</title>
+<title>ECHS MAP - Change Finder v1.9</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;color:#1b2430;font-size:16px}
 header{background:#0b2447;color:#fff;padding:16px 20px;border-bottom:5px solid #c9a227}
@@ -36,7 +36,7 @@ ul.ck li.g:before{content:"\2714";color:#1b7f3b}ul.ck li.a:before{content:"\26A0
 footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 .diff{font-weight:bold}.lock{opacity:.35;pointer-events:none}.lockmsg{background:#eef1f7;border:1px dashed #7f8da8;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:14px;color:#33415c}
 </style></head><body>
-<header><h1>ECHS MAP - Change Finder</h1>
+<header><h1>ECHS MAP - Change Finder<span id="tmark"></span></h1>
 <p style="float:right;margin:0"><a href="log.html" id="loglink" style="color:#e8c860;font-weight:bold">Map change log &rarr;</a></p><p>Type the two numbers from the ECHS site. If a number is different, give it the list copied from the ECHS site and it finds which hospital or polyclinic caused it.</p></header>
 <main>
 <div class="card"><h2><span class="step">1</span>Which Regional Centre?</h2>
@@ -58,23 +58,24 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 
 <div id="out"></div>
 </main>
-<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.8</footer>
+<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.9</footer>
 <script src="../xlsx.full.min.js"></script><script src="core.js"></script>
 <script>
-var C=ECHSCORE,CEN=[],FILES=[],$=function(i){return document.getElementById(i)};
+var TEST=/[?&]test=1/.test(location.search),PFX=TEST?'../test/':'../';var C=ECHSCORE,CEN=[],FILES=[],$=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function csv(t){var rows=[],r=[],f='',q=false,i,c;for(i=0;i<t.length;i++){c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f!==''||r.length){r.push(f);rows.push(r)}return rows}
 function toRows(buf){var w=XLSX.read(buf,{type:'array',cellDates:true});return XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,raw:true,defval:null})}
 function get(url){return fetch(url+(url.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'})}
-fetch('../centres.csv?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+fetch(PFX+'centres.csv?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
  var rows=csv(t),h=rows[0];CEN=rows.slice(1).filter(function(r){return r.length>5}).map(function(r){var o={};h.forEach(function(k,i){o[k]=r[i]});return o});
  CEN.sort(function(a,b){return a.name.localeCompare(b.name)});
  $('rc').innerHTML='<option value="">-- choose the Regional Centre --</option>'+CEN.map(function(c){return '<option value="'+esc(c.code)+'">'+esc(c.name)+'</option>'}).join('');
 }).catch(function(){$('rc').innerHTML='<option value="">Could not load the list. Check the internet.</option>'});
-var LOG=[],TEST=/[?&]test=1/.test(location.search);
+var LOG=[];
 fetch((TEST?'maplog_test.csv':'maplog.csv')+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var r=csv(t),h=r[0];LOG=r.slice(1).filter(function(x){return x.length>2}).map(function(x){var o={};h.forEach(function(k,i){o[k]=x[i]});return o});if(TEST)$('loglink').href='log.html?test=1'}).catch(function(){});
 function lastLog(c){var k=function(d){var p=d.split('-');return +p[2]*10000+ +p[1]*100+ +p[0]},l=LOG.filter(function(x){return x.code==c.code}).sort(function(a,b){return k(b.date)-k(a.date)})[0];
  return l?'<div style="margin-top:6px"><b>Last map update for '+esc(c.name)+': '+esc(l.date)+', because of '+esc((l.hospital_file||l.polyclinic_file).split('/').pop())+(l.hospital_file&&l.polyclinic_file?' and '+esc(l.polyclinic_file.split('/').pop()):'')+'.</b> <a href="log.html'+(TEST?'?test=1':'')+'">See the log</a></div>':'<div style="margin-top:6px" class="small">No map update logged yet for '+esc(c.name)+'. The map still uses the original baseline.</div>'}
+if(TEST)$('tmark').innerHTML=' <span style="background:#c98a00;color:#fff;border-radius:6px;padding:2px 10px;font-size:15px">TEST VIEW: compares with the hidden test map, not the live map</span>';
 var BASE=null,NEED={eh:false,pc:false};
 function lock(){var on=!!BASE,m=$('lockmsg');
  $('filecard').className='card'+(on?'':' lock');$('files').disabled=!on;
@@ -113,7 +114,7 @@ function shown(){var h='',eh=0,pc=0,n=0;
  if(NEED.eh&&!eh&&FILES.length)h+='<div class="banner warn">The Empanelled Hospitals number is different, so please also upload the hospital Excel.</div>';
  if(NEED.pc&&!pc&&FILES.length)h+='<div class="banner warn">The Polyclinics number is different, so please also upload the polyclinic Excel.</div>';
  $('got').innerHTML=h;ready(n&&eh<2&&pc<2)}
-function fetchRows(name){return get('../'+name).then(function(r){if(!r.ok)throw new Error('Cannot read our earlier file '+name);return r.arrayBuffer()}).then(toRows)}
+function fetchRows(name){return get(PFX+name).then(function(r){if(!r.ok)throw new Error('Cannot read our earlier file '+name);return r.arrayBuffer()}).then(toRows)}
 function plain(c){return {NEW:'NEW',REMOVED:'REMOVED','RENAMED':'RENAMED','ADDRESS CHANGED':'ADDRESS','PHONE CHANGED':'PHONE','EMAIL CHANGED':'EMAIL'}[c]}
 function says(x){var w=x.kind=='Hospital'?'hospital':'polyclinic';
  switch(x.c){case 'NEW':return 'New '+w+'. It is on the ECHS list but not in my map.';
