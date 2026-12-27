@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>ECHS MAP - Map Change Log v1.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;color:#1b2430;font-size:16px}
+header{background:#0b2447;color:#fff;padding:16px 20px;border-bottom:5px solid #c9a227}header h1{margin:0;font-size:22px;color:#e8c860}header p{margin:4px 0 0;font-size:14px;color:#dbe4f3}
+main{max-width:1100px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid #cfd7e6;border-radius:8px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:18px;color:#0b2447}select{font-size:16px;padding:8px;border:1px solid #9aa8c2;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}th{background:#0b2447;color:#fff;text-align:left;padding:7px}td{border:1px solid #cfd7e6;padding:6px;vertical-align:top}
+a{color:#0b4fa8;font-weight:bold}.small{font-size:13px;color:#4a5668}.test{background:#fff3d6;border:2px solid #c98a00;border-radius:8px;padding:10px;margin-bottom:14px;font-weight:bold;color:#6b4800}
+footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
+</style></head><body>
+<header><h1>ECHS MAP - Map Change Log</h1><p>Each time the map was changed, it is listed here with the Excel file that caused it.</p></header>
+<main>
+<div id="tm"></div>
+<p><a href="./">&larr; Back to the Change Finder</a></p>
+<div class="card"><h2>When was the map changed, and why?</h2>
+<label>Show: <select id="f"><option value="">All Regional Centres</option></select></label>
+<div id="log" style="margin-top:12px"></div></div>
+<div class="card"><h2>What each Regional Centre on the map is built from now</h2>
+<p class="small">These are the Excel files the map reads today. Click a file name to download it.</p><div id="cur"></div></div>
+</main>
+<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Map Change Log v1.0</footer>
+<script>
+var TEST=/[?&]test=1/.test(location.search),LOG=[],CEN=[],$=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function csv(t){var rows=[],r=[],f='',q=false,i,c;for(i=0;i<t.length;i++){c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f!==''||r.length){r.push(f);rows.push(r)}return rows}
+function objs(t){var r=csv(t),h=r[0];return r.slice(1).filter(function(x){return x.length>2}).map(function(x){var o={};h.forEach(function(k,i){o[k]=x[i]});return o})}
+function key(d){var p=d.split('-');return +p[2]*10000+ +p[1]*100+ +p[0]}
+function lnk(f){return f?'<a href="../'+esc(f)+'" download>'+esc(f.split('/').pop())+'</a>':'-'}
+function get(u){return fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(u);return r.text()})}
+if(TEST)$('tm').innerHTML='<div class="test">TEST VIEW. The lines marked TEST ENTRY are samples only. They are not real map changes.</div>';
+Promise.all([get(TEST?'maplog_test.csv':'maplog.csv'),get('../centres.csv')]).then(function(r){LOG=objs(r[0]);CEN=objs(r[1]);
+ LOG.sort(function(a,b){return key(b.date)-key(a.date)});
+ $('f').innerHTML+=CEN.sort(function(a,b){return a.name.localeCompare(b.name)}).map(function(c){return '<option value="'+esc(c.code)+'">'+esc(c.name)+'</option>'}).join('');
+ draw();
+ $('cur').innerHTML='<table><tr><th>Regional Centre</th><th>Hospital Excel</th><th>Polyclinic Excel</th><th>Map data updated</th><th>Last change logged</th></tr>'+CEN.map(function(c){
+  var l=LOG.filter(function(x){return x.code==c.code})[0];
+  return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+lnk(c.file)+'</td><td>'+lnk(c.pcfile)+'</td><td>'+esc(c.updated)+'</td><td>'+(l?esc(l.date)+' ('+esc(l.check_no)+')':'<span class="small">none logged yet: original baseline</span>')+'</td></tr>'}).join('')+'</table>'
+}).catch(function(e){$('log').innerHTML='<b>Could not read the log ('+esc(e.message)+'). Check the internet.</b>'});
+function draw(){var v=$('f').value,rows=LOG.filter(function(x){return !v||x.code==v});
+ $('log').innerHTML=rows.length?'<table><tr><th>Map changed on</th><th>Regional Centre</th><th>What changed on the map</th><th>Because of this Excel</th><th>Check no.</th></tr>'+rows.map(function(x){
+  return '<tr><td><b>'+esc(x.date)+'</b></td><td>'+esc(x.rc)+'</td><td>'+esc(x.summary)+'</td><td>Hospitals: '+lnk(x.hospital_file)+'<br>Polyclinics: '+lnk(x.polyclinic_file)+'</td><td>'+esc(x.check_no)+'</td></tr>'}).join('')+'</table>':'<p>No map change has been logged'+(v?' for this Regional Centre':'')+' yet.</p>'}
+$('f').onchange=draw;
+</script></body></html>

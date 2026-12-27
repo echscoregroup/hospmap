@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ECHS MAP - Change Finder v1.5</title>
+<title>ECHS MAP - Change Finder v1.6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;color:#1b2430;font-size:16px}
 header{background:#0b2447;color:#fff;padding:16px 20px;border-bottom:5px solid #c9a227}
@@ -37,7 +37,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 .diff{font-weight:bold}.lock{opacity:.35;pointer-events:none}.lockmsg{background:#eef1f7;border:1px dashed #7f8da8;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:14px;color:#33415c}
 </style></head><body>
 <header><h1>ECHS MAP - Change Finder</h1>
-<p>Type the two numbers from the ECHS site. If a number is different, give it the list copied from the ECHS site and it finds which hospital or polyclinic caused it.</p></header>
+<p style="float:right;margin:0"><a href="log.html" id="loglink" style="color:#e8c860;font-weight:bold">Map change log &rarr;</a></p><p>Type the two numbers from the ECHS site. If a number is different, give it the list copied from the ECHS site and it finds which hospital or polyclinic caused it.</p></header>
 <main>
 <div class="card"><h2><span class="step">1</span>Which Regional Centre?</h2>
 <select id="rc"><option value="">Loading the list...</option></select>
@@ -58,7 +58,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 
 <div id="out"></div>
 </main>
-<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.5</footer>
+<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.6</footer>
 <script src="../xlsx.full.min.js"></script><script src="core.js"></script>
 <script>
 var C=ECHSCORE,CEN=[],FILES=[],$=function(i){return document.getElementById(i)};
@@ -71,6 +71,10 @@ fetch('../centres.csv?t='+Date.now(),{cache:'no-store'}).then(function(r){return
  CEN.sort(function(a,b){return a.name.localeCompare(b.name)});
  $('rc').innerHTML='<option value="">-- choose the Regional Centre --</option>'+CEN.map(function(c){return '<option value="'+esc(c.code)+'">'+esc(c.name)+'</option>'}).join('');
 }).catch(function(){$('rc').innerHTML='<option value="">Could not load the list. Check the internet.</option>'});
+var LOG=[],TEST=/[?&]test=1/.test(location.search);
+fetch((TEST?'maplog_test.csv':'maplog.csv')+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var r=csv(t),h=r[0];LOG=r.slice(1).filter(function(x){return x.length>2}).map(function(x){var o={};h.forEach(function(k,i){o[k]=x[i]});return o});if(TEST)$('loglink').href='log.html?test=1'}).catch(function(){});
+function lastLog(c){var k=function(d){var p=d.split('-');return +p[2]*10000+ +p[1]*100+ +p[0]},l=LOG.filter(function(x){return x.code==c.code}).sort(function(a,b){return k(b.date)-k(a.date)})[0];
+ return l?'<div style="margin-top:6px"><b>Last map update for '+esc(c.name)+': '+esc(l.date)+', because of '+esc((l.hospital_file||l.polyclinic_file).split('/').pop())+(l.hospital_file&&l.polyclinic_file?' and '+esc(l.polyclinic_file.split('/').pop()):'')+'.</b> <a href="log.html'+(TEST?'?test=1':'')+'">See the log</a></div>':'<div style="margin-top:6px" class="small">No map update logged yet for '+esc(c.name)+'. The map still uses the original baseline.</div>'}
 var BASE=null,NEED={eh:false,pc:false};
 function lock(){var on=!!BASE,m=$('lockmsg');
  $('filecard').className='card'+(on?'':' lock');$('files').disabled=!on;
@@ -86,7 +90,7 @@ function verdict(){var el=$('cv');if(!BASE){el.innerHTML='';NEED={eh:false,pc:fa
  el.innerHTML=h;lock()}
 function loadBase(c){BASE=null;$('cv').innerHTML='<span class="small">Reading our map list...</span>';
  Promise.all([fetchRows(c.file),fetchRows(c.pcfile)]).then(function(r){if($('rc').value!=c.code)return;BASE={eh:C.loadEH(r[0],[]).list.length,pc:C.loadPC(r[1],[]).list.length};
-  $('basetxt').innerHTML='<div style="margin-top:10px;font-size:17px"><b>My map for '+esc(c.name)+' has: '+BASE.eh+' Empanelled Hospitals and '+BASE.pc+' Polyclinics.</b></div><div class="small">(from '+esc(c.file)+' and '+esc(c.pcfile)+', updated '+esc(c.updated)+')</div>';$('cv').innerHTML='';verdict()}).catch(function(e){$('cv').innerHTML='<div class="banner stop">'+esc(e.message)+'</div>'})}
+  $('basetxt').innerHTML='<div style="margin-top:10px;font-size:17px"><b>My map for '+esc(c.name)+' has: '+BASE.eh+' Empanelled Hospitals and '+BASE.pc+' Polyclinics.</b></div><div class="small">(from '+esc(c.file)+' and '+esc(c.pcfile)+', updated '+esc(c.updated)+')</div>'+lastLog(c);$('cv').innerHTML='';verdict()}).catch(function(e){$('cv').innerHTML='<div class="banner stop">'+esc(e.message)+'</div>'})}
 $('tEH').oninput=$('tPC').oninput=function(){verdict()};
 function ready(ok){var on=!!BASE;$('gocard').className='card'+(on?'':' lock');$('go').disabled=!($('rc').value&&on&&ok)}
 $('rc').onchange=function(){NEED={eh:false,pc:false};var c=CEN.filter(function(x){return x.code==$('rc').value})[0];if(c)loadBase(c);else{BASE=null;$('cv').innerHTML=''}if(!c)$('basetxt').textContent='';else $('basetxt').textContent='Reading my map...';ready()};
