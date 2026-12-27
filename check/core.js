@@ -90,7 +90,7 @@ function compare(old,nw){
   for(var j=0;j<nw.length;j++){if(used[j])continue;if(o.addr&&norm(nw[j].addr)===norm(o.addr)&&sameSet(nw[j].phone,o.phone)){hit=j;break}}
   if(hit<0)still.push(o);else{used[hit]=true;ch.push({c:'RENAMED',name:nw[hit].name,town:nw[hit].town,o:o.name,n:nw[hit].name})}});
  still.forEach(function(o){ch.push({c:'REMOVED',name:o.name,town:o.town,o:o.addr,n:'not on the ECHS list now'})});
- nw.forEach(function(n,j){if(!used[j])ch.push({c:'NEW',name:n.name,town:n.town,o:'not in our earlier list',n:n.addr})});
+ nw.forEach(function(n,j){if(!used[j])ch.push({c:'NEW',name:n.name,town:n.town,o:'not in my map',n:n.addr})});
  return ch}
 function check(kindName,old,nw,lastSerial,typedCount){
  var stops=[];
