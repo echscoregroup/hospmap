@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ECHS MAP - Change Finder v1.9</title>
+<title>ECHS MAP - Change Finder v1.10</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;color:#1b2430;font-size:16px}
 header{background:#0b2447;color:#fff;padding:16px 20px;border-bottom:5px solid #c9a227}
@@ -37,7 +37,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 .diff{font-weight:bold}.lock{opacity:.35;pointer-events:none}.lockmsg{background:#eef1f7;border:1px dashed #7f8da8;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:14px;color:#33415c}
 </style></head><body>
 <header><h1>ECHS MAP - Change Finder<span id="tmark"></span></h1>
-<p style="float:right;margin:0"><a href="log.html" id="loglink" style="color:#e8c860;font-weight:bold">Map change log &rarr;</a></p><p>Type the two numbers from the ECHS site. If a number is different, give it the list copied from the ECHS site and it finds which hospital or polyclinic caused it.</p></header>
+<p style="float:right;margin:0"><a href="log.html" id="loglink" style="display:inline-block;background:#e8c860;color:#0b2447;font-weight:bold;font-size:16px;text-decoration:none;border-radius:6px;padding:9px 16px;border:2px solid #fff">MAP CHANGE LOG &rarr;</a></p><p>Type the two numbers from the ECHS site. If a number is different, give it the list copied from the ECHS site and it finds which hospital or polyclinic caused it.</p></header>
 <main>
 <div class="card"><h2><span class="step">1</span>Which Regional Centre?</h2>
 <select id="rc"><option value="">Loading the list...</option></select>
@@ -58,7 +58,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 
 <div id="out"></div>
 </main>
-<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.9</footer>
+<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.10</footer>
 <script src="../xlsx.full.min.js"></script><script src="core.js"></script>
 <script>
 var TEST=/[?&]test=1/.test(location.search),PFX=TEST?'../test/':'../';var C=ECHSCORE,CEN=[],FILES=[],$=function(i){return document.getElementById(i)};
