@@ -34,7 +34,7 @@ ul.ck li:before{position:absolute;left:0;font-weight:bold}
 ul.ck li.g:before{content:"\2714";color:#1b7f3b}ul.ck li.a:before{content:"\26A0";color:#c98a00}ul.ck li.r:before{content:"\2716";color:#c00000}
 .small{font-size:13px;color:#4a5668}
 footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
-.diff{font-weight:bold}
+.diff{font-weight:bold}.lock{opacity:.35;pointer-events:none}.lockmsg{background:#eef1f7;border:1px dashed #7f8da8;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:14px;color:#33415c}
 </style></head><body>
 <header><h1>ECHS MAP - Change Finder</h1>
 <p>Type the two numbers from the ECHS site. If a number is different, give it the list copied from the ECHS site and it finds which hospital or polyclinic caused it.</p></header>
@@ -47,13 +47,14 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 <div class="row"><label>Empanelled Hospitals: last Sr.No at the bottom of the list <input type="number" id="tEH" min="0"></label>
 <label>Polyclinics: number in the round badge <input type="number" id="tPC" min="0"></label></div>
 <div id="cv" style="margin-top:12px"></div></div>
-<div class="card" id="filecard"><h2><span class="step">3</span>Choose the Excel file you copied from the ECHS site (only when a number is different)</h2>
-<div class="drop" id="drop">Click here, or drop the file(s) here.<br><span class="small">You can choose the hospital list and the polyclinic list together, or only one of them.<br>I find out by myself which is which. Your files stay on your computer.</span>
+<div class="card lock" id="filecard"><h2><span class="step">3</span>Upload the Excel file copied from the ECHS site</h2>
+<div class="lockmsg" id="lockmsg">Locked. It opens only when a number in Step 2 does not match my map.</div>
+<p style="margin:0 0 10px;font-size:15px"><b>If for the same RC both EH and PC numbers do not match my map numbers, you can upload both Excel files.<br>If only one of them is different, upload only the respective Excel.</b></p>
+<div class="drop" id="drop">Click here, or drop the Excel file(s) here.<br><span class="small">I find out by myself which is the hospital list and which is the polyclinic list. Your files stay on your computer.</span>
 <input type="file" id="files" accept=".xlsx,.xls" multiple style="display:none"></div>
 <div id="got" style="margin-top:10px"></div></div>
-
-<div class="card"><h2><span class="step">4</span>Find what changed</h2>
-<div class="row"><button id="go" disabled>FIND WHAT CHANGED</button><span class="small">This only shows the changes. It does not touch the live map.</span></div></div>
+<div class="card lock" id="gocard"><h2><span class="step">4</span>Find what is the change</h2>
+<div class="row"><button id="go" disabled>FIND WHAT IS THE CHANGE</button><span class="small">This only shows the changes. It does not touch the live map.</span></div></div>
 
 <div id="out"></div>
 </main>
@@ -70,20 +71,25 @@ fetch('../centres.csv?t='+Date.now(),{cache:'no-store'}).then(function(r){return
  CEN.sort(function(a,b){return a.name.localeCompare(b.name)});
  $('rc').innerHTML='<option value="">-- choose the Regional Centre --</option>'+CEN.map(function(c){return '<option value="'+esc(c.code)+'">'+esc(c.name)+'</option>'}).join('');
 }).catch(function(){$('rc').innerHTML='<option value="">Could not load the list. Check the internet.</option>'});
-var BASE=null;
-function verdict(){var el=$('cv');if(!BASE){el.innerHTML='';return}var h='',diff=false,any=false;
- [['Empanelled Hospitals','tEH',BASE.eh,'hospital','hospitals'],['Polyclinics','tPC',BASE.pc,'polyclinic','polyclinics']].forEach(function(p){var v=$(p[1]).value;if(v==='')return;any=true;var d=+v-p[2],m=Math.abs(d);if(d)diff=true;
+var BASE=null,NEED={eh:false,pc:false};
+function lock(){var on=NEED.eh||NEED.pc,m=$('lockmsg');
+ $('filecard').className='card'+(on?'':' lock');$('files').disabled=!on;
+ m.style.display=on?'none':'block';
+ if(on){$('drop').firstChild.nodeValue='Click here, or drop the Excel file(s) here.';}
+ shown()}
+function verdict(){var el=$('cv');if(!BASE){el.innerHTML='';NEED={eh:false,pc:false};lock();return}var h='',diff=false,any=false;NEED={eh:false,pc:false};
+ [['Empanelled Hospitals','tEH',BASE.eh,'hospital','hospitals'],['Polyclinics','tPC',BASE.pc,'polyclinic','polyclinics']].forEach(function(p){var v=$(p[1]).value;if(v==='')return;any=true;var d=+v-p[2],m=Math.abs(d);if(d){diff=true;NEED[p[1]=='tEH'?'eh':'pc']=true}
   h+='<div class="banner '+(d?'warn':'ok')+'">'+p[0]+': ECHS site '+v+', MY MAP '+p[2]+'. '+(d?'DIFFERENCE '+(d>0?'+':'-')+m+'.':'SAME.')+
   (d?'<small>The ECHS site has <b>'+m+' '+(d>0?'MORE':'FEWER')+'</b> than my map.<br>Possible reason: '+(d>0?'a new '+p[3]+' was added on the ECHS site, or my map is missing one.':'a '+p[3]+' was removed from the ECHS site, or my map has one too many.')+'</small>'+
-  '<small><b>WHAT TO DO</b><br>1. On the ECHS site, copy the '+p[3]+' list of this Regional Centre into a new Excel file.<br>2. Come down to <b>Step 3</b> below, click the box and choose that Excel file.<br>3. Press <b>FIND WHAT CHANGED</b>. The page will show the name of the '+p[3]+'.</small>':'')+'</div>'});
- if(any&&!diff)h+='<div class="small">Same numbers. Nothing more is needed. (A name, address or phone change does not change a count. To look for those too, choose the Excel files in Step 3 anyway.)</div>';
- el.innerHTML=h}
+  '<small><b>WHAT TO DO</b><br>1. On the ECHS site, copy the '+p[3]+' list of this Regional Centre into a new Excel file.<br>2. In <b>Step 3</b> below, upload that Excel sheet.<br>3. Click <b>FIND WHAT IS THE CHANGE</b> in Step 4. The page will show the name of the '+p[3]+'.</small>':'')+'</div>'});
+ if(any&&!diff)h+='<div class="banner ok">All numbers match my map. Nothing more to do for this Regional Centre.<small>Step 3 and Step 4 stay locked.</small></div>';
+ el.innerHTML=h;lock()}
 function loadBase(c){BASE=null;$('cv').innerHTML='<span class="small">Reading our map list...</span>';
  Promise.all([fetchRows(c.file),fetchRows(c.pcfile)]).then(function(r){if($('rc').value!=c.code)return;BASE={eh:C.loadEH(r[0],[]).list.length,pc:C.loadPC(r[1],[]).list.length};
   $('cv').innerHTML='<div class="small">My map for '+esc(c.name)+' has <b>'+BASE.eh+'</b> empanelled hospitals and <b>'+BASE.pc+'</b> polyclinics. Type the ECHS site numbers above.</div>';verdict()}).catch(function(e){$('cv').innerHTML='<div class="banner stop">'+esc(e.message)+'</div>'})}
 $('tEH').oninput=$('tPC').oninput=function(){verdict()};
-function ready(){$('go').disabled=!($('rc').value&&FILES.length)}
-$('rc').onchange=function(){var c=CEN.filter(function(x){return x.code==$('rc').value})[0];if(c)loadBase(c);else{BASE=null;$('cv').innerHTML=''}$('basetxt').textContent=c?' Our map list: '+c.file+' + '+c.pcfile+' (updated '+c.updated+')':'';ready()};
+function ready(ok){var on=NEED.eh||NEED.pc;$('gocard').className='card'+(on?'':' lock');$('go').disabled=!($('rc').value&&on&&ok)}
+$('rc').onchange=function(){NEED={eh:false,pc:false};var c=CEN.filter(function(x){return x.code==$('rc').value})[0];if(c)loadBase(c);else{BASE=null;$('cv').innerHTML=''}$('basetxt').textContent=c?' My map list: '+c.file+' + '+c.pcfile+' (updated '+c.updated+')':'';ready()};
 $('drop').onclick=function(){$('files').click()};
 $('drop').ondragover=function(e){e.preventDefault();this.className='drop on'};$('drop').ondragleave=function(){this.className='drop'};
 $('drop').ondrop=function(e){e.preventDefault();this.className='drop';take(e.dataTransfer.files)};
@@ -93,12 +99,16 @@ function take(list){var a=Array.prototype.slice.call(list);FILES=[];$('got').inn
  a.forEach(function(f){var rd=new FileReader();rd.onload=function(){var item={name:f.name};
   try{var rows=toRows(rd.result);item.rows=rows;item.kind=C.kind(rows)}catch(e){item.err='I could not open this file as Excel.'}
   FILES.push(item);if(--left==0)shown()};rd.readAsArrayBuffer(f)})}
-function shown(){var h='',eh=0,pc=0;
- FILES.forEach(function(f){var k=f.kind=='eh'?'HOSPITAL list':f.kind=='pc'?'POLYCLINIC list':null;
+function usable(f){return f.kind&&((f.kind=='eh'&&NEED.eh)||(f.kind=='pc'&&NEED.pc))}
+function shown(){var h='',eh=0,pc=0,n=0;
+ FILES.forEach(function(f){var k=f.kind=='eh'?'EMPANELLED HOSPITAL list':f.kind=='pc'?'POLYCLINIC list':null;
   if(f.err||!k)h+='<div class="banner stop">'+esc(f.name)+': '+esc(f.err||'This does not look like an ECHS hospital or polyclinic list.')+'</div>';
-  else{h+='<div>&#10004; <b>'+esc(f.name)+'</b> &rarr; read as the <b>'+k+'</b></div>';if(f.kind=='eh')eh++;else pc++}});
+  else if(!usable(f))h+='<div class="banner warn">'+esc(f.name)+' is the '+k+'. Its number matches my map, so I will not use it. You do not need to upload it.</div>';
+  else{h+='<div>&#10004; <b>'+esc(f.name)+'</b> &rarr; read as the <b>'+k+'</b></div>';n++;if(f.kind=='eh')eh++;else pc++}});
  if(eh>1||pc>1)h+='<div class="banner stop">Two files of the same kind were chosen. Please choose one hospital list and one polyclinic list.</div>';
- $('got').innerHTML=h;ready()}
+ if(NEED.eh&&!eh&&FILES.length)h+='<div class="banner warn">The Empanelled Hospitals number is different, so please also upload the hospital Excel.</div>';
+ if(NEED.pc&&!pc&&FILES.length)h+='<div class="banner warn">The Polyclinics number is different, so please also upload the polyclinic Excel.</div>';
+ $('got').innerHTML=h;ready(n&&eh<2&&pc<2)}
 function fetchRows(name){return get('../'+name).then(function(r){if(!r.ok)throw new Error('Cannot read our earlier file '+name);return r.arrayBuffer()}).then(toRows)}
 function plain(c){return {NEW:'NEW',REMOVED:'REMOVED','RENAMED':'RENAMED','ADDRESS CHANGED':'ADDRESS','PHONE CHANGED':'PHONE','EMAIL CHANGED':'EMAIL'}[c]}
 function says(x){var w=x.kind=='Hospital'?'hospital':'polyclinic';
@@ -111,7 +121,7 @@ var RESULT=null;
 $('go').onclick=function(){
  var c=CEN.filter(function(x){return x.code==$('rc').value})[0];if(!c)return;
  $('out').innerHTML='<div class="card">Working...</div>';
- var eh=FILES.filter(function(f){return f.kind=='eh'})[0],pc=FILES.filter(function(f){return f.kind=='pc'})[0];
+ var eh=FILES.filter(function(f){return f.kind=='eh'&&NEED.eh})[0],pc=FILES.filter(function(f){return f.kind=='pc'&&NEED.pc})[0];
  Promise.all([eh?fetchRows(c.file):null,pc?fetchRows(c.pcfile):null]).then(function(base){
   var notes=[],stops=[],lines=[],all=[],cnt={};
   try{
@@ -137,7 +147,7 @@ $('go').onclick=function(){
 function show(c,all,cnt,lines,stops){var h='';
  if(stops.length){h+='<div class="banner stop">STOP. Do not use this list.<small>'+stops.map(esc).join('<br>')+'</small><small>Copy the list again from the ECHS site and run this again. Nothing is changed on the map.</small></div>'}
  else if(!all.length)h+='<div class="banner ok">NO CHANGE for '+esc(c.name)+'.<small>The ECHS list is the same as our map list (phone, address, email and names).</small></div>';
- else h+='<div class="banner warn">'+all.length+' CHANGE'+(all.length>1?'S':'')+' FOUND for '+esc(c.name)+'.<small>Look at the list below. If it is what you expected, send me the same file(s) with the Regional Centre name and I will put it on the map after your GO AHEAD.</small></div>';
+ else h+='<div class="banner warn">'+all.length+' CHANGE'+(all.length>1?'S':'')+' FOUND for '+esc(c.name)+'.<small>Look at the list below. If it is what you expected, send me the same Excel file(s) with the Regional Centre name and I will put it on the map after your GO AHEAD.</small></div>';
  var ks=Object.keys(cnt);
  if(ks.length){h+='<div class="card"><h2>Counts</h2><table><tr><th></th><th class="n">Our map list</th><th class="n">ECHS list now</th><th class="n">Difference</th><th>Where the difference comes from</th></tr>';
   ks.forEach(function(k){var x=cnt[k],d=x.now-x.old,oth=all.filter(function(y){return y.kind==k&&y.c!='NEW'&&y.c!='REMOVED'}).length;
