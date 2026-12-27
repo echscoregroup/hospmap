@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ECHS MAP - Change Finder v1.0</title>
+<title>ECHS MAP - Change Finder v1.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;color:#1b2430;font-size:16px}
 header{background:#0b2447;color:#fff;padding:16px 20px;border-bottom:5px solid #c9a227}
@@ -58,7 +58,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 
 <div id="out"></div>
 </main>
-<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.0</footer>
+<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.4</footer>
 <script src="../xlsx.full.min.js"></script><script src="core.js"></script>
 <script>
 var C=ECHSCORE,CEN=[],FILES=[],$=function(i){return document.getElementById(i)};
@@ -112,8 +112,8 @@ function shown(){var h='',eh=0,pc=0,n=0;
 function fetchRows(name){return get('../'+name).then(function(r){if(!r.ok)throw new Error('Cannot read our earlier file '+name);return r.arrayBuffer()}).then(toRows)}
 function plain(c){return {NEW:'NEW',REMOVED:'REMOVED','RENAMED':'RENAMED','ADDRESS CHANGED':'ADDRESS','PHONE CHANGED':'PHONE','EMAIL CHANGED':'EMAIL'}[c]}
 function says(x){var w=x.kind=='Hospital'?'hospital':'polyclinic';
- switch(x.c){case 'NEW':return 'New '+w+'. It is on the ECHS list but not in our map list.';
- case 'REMOVED':return 'This '+w+' is in our map list but is not on the ECHS list now.';
+ switch(x.c){case 'NEW':return 'New '+w+'. It is on the ECHS list but not in my map.';
+ case 'REMOVED':return 'This '+w+' is in my map but is not on the ECHS list now.';
  case 'RENAMED':return 'Same address and phone, new name. Earlier name: '+x.o;
  case 'ADDRESS CHANGED':return 'Address is different.';case 'PHONE CHANGED':return 'Phone number is different.';
  case 'EMAIL CHANGED':return 'Email is different.'}return ''}
@@ -131,7 +131,7 @@ $('go').onclick=function(){
     var s=C.check(p[0].toLowerCase(),o.list,n.list);s.forEach(function(m){stops.push(m)});
     var nw=ch.filter(function(x){return x.c=='NEW'}).length,rm=ch.filter(function(x){return x.c=='REMOVED'}).length;
     cnt[p[0]]={old:o.list.length,now:n.list.length,nw:nw,rm:rm,last:n.lastSerial,typed:typed};
-    lines.push([n.list.length==o.list.length?'g':'a',p[0]+' list read: '+n.list.length+' entries (our map list has '+o.list.length+').']);
+    lines.push([n.list.length==o.list.length?'g':'a',(p[0]=='Hospital'?'Empanelled Hospital':'Polyclinic')+' list read: '+n.list.length+' entries (my map has '+o.list.length+').']);
     if(typed!==''){if(+typed===n.list.length)lines.push(['g','The count you typed for '+p[0].toLowerCase()+'s ('+typed+') matches the rows in the file.']);
      else stops.push('You typed '+typed+' for '+p[0].toLowerCase()+'s on the ECHS site, but the file has '+n.list.length+' entries. The copy may be incomplete or have extra rows. Copy the list again.')}
     if(p[4]=='eh'&&n.lastSerial!==null){var ls=parseInt(n.lastSerial,10);
@@ -149,9 +149,9 @@ function show(c,all,cnt,lines,stops){var h='';
  else if(!all.length)h+='<div class="banner ok">NO CHANGE for '+esc(c.name)+'.<small>The ECHS list is the same as our map list (phone, address, email and names).</small></div>';
  else h+='<div class="banner warn">'+all.length+' CHANGE'+(all.length>1?'S':'')+' FOUND for '+esc(c.name)+'.<small>Look at the list below. If it is what you expected, send me the same Excel file(s) with the Regional Centre name and I will put it on the map after your GO AHEAD.</small></div>';
  var ks=Object.keys(cnt);
- if(ks.length){h+='<div class="card"><h2>Counts</h2><table><tr><th></th><th class="n">Our map list</th><th class="n">ECHS list now</th><th class="n">Difference</th><th>Where the difference comes from</th></tr>';
+ if(ks.length){h+='<div class="card"><h2>Counts</h2><table><tr><th></th><th class="n">My map</th><th class="n">ECHS list now</th><th class="n">Difference</th><th>Where the difference comes from</th></tr>';
   ks.forEach(function(k){var x=cnt[k],d=x.now-x.old,oth=all.filter(function(y){return y.kind==k&&y.c!='NEW'&&y.c!='REMOVED'}).length;
-   h+='<tr><td><b>'+k+'s</b></td><td class="n">'+x.old+'</td><td class="n">'+x.now+'</td><td class="n diff">'+(d>0?'+':'')+d+'</td><td>'+(d==0&&!x.nw&&!x.rm?'Same count. ':'')+x.nw+' new, '+x.rm+' removed'+(oth?'; '+oth+' other detail change(s) that do not change the count':'')+'.</td></tr>'});
+   h+='<tr><td><b>'+(k=='Hospital'?'Empanelled Hospitals':'Polyclinics')+'</b></td><td class="n">'+x.old+'</td><td class="n">'+x.now+'</td><td class="n diff">'+(d>0?'+':'')+d+'</td><td>'+(d==0&&!x.nw&&!x.rm?'Same count. ':'')+x.nw+' new, '+x.rm+' removed'+(oth?'; '+oth+' other detail change(s) that do not change the count':'')+'.</td></tr>'});
   h+='</table></div>'}
  if(!stops.length&&all.length){h+='<div class="card"><h2>What changed</h2><table><tr><th>Kind</th><th>Change</th><th>Name</th><th>Town</th><th>Earlier</th><th>Now</th><th>On the map for 30 days?</th></tr>';
   all.forEach(function(x){var m=(x.c=='NEW'||x.c=='RENAMED')?'Yes':'No. History Excel only';
