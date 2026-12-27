@@ -44,10 +44,10 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 <span class="small" id="basetxt"></span></div>
 
 <div class="card"><h2><span class="step">2</span>Type the two numbers you see on the ECHS site for this Regional Centre</h2>
-<div class="row"><label>Hospitals: last Sr.No at the bottom of the list <input type="number" id="tEH" min="0"></label>
+<div class="row"><label>Empanelled Hospitals: last Sr.No at the bottom of the list <input type="number" id="tEH" min="0"></label>
 <label>Polyclinics: number in the round badge <input type="number" id="tPC" min="0"></label></div>
 <div id="cv" style="margin-top:12px"></div></div>
-<div class="card" id="filecard"><h2><span class="step">3</span>Only if a number is different: choose the Excel file(s) copied from the ECHS site</h2>
+<div class="card" id="filecard"><h2><span class="step">3</span>Choose the Excel file you copied from the ECHS site (only when a number is different)</h2>
 <div class="drop" id="drop">Click here, or drop the file(s) here.<br><span class="small">You can choose the hospital list and the polyclinic list together, or only one of them.<br>I find out by myself which is which. Your files stay on your computer.</span>
 <input type="file" id="files" accept=".xlsx,.xls" multiple style="display:none"></div>
 <div id="got" style="margin-top:10px"></div></div>
@@ -72,13 +72,15 @@ fetch('../centres.csv?t='+Date.now(),{cache:'no-store'}).then(function(r){return
 }).catch(function(){$('rc').innerHTML='<option value="">Could not load the list. Check the internet.</option>'});
 var BASE=null;
 function verdict(){var el=$('cv');if(!BASE){el.innerHTML='';return}var h='',diff=false,any=false;
- [['Hospitals','tEH',BASE.eh],['Polyclinics','tPC',BASE.pc]].forEach(function(p){var v=$(p[1]).value;if(v==='')return;any=true;var d=+v-p[2];if(d)diff=true;
-  h+='<div class="banner '+(d?'warn':'ok')+'">'+p[0]+': ECHS site '+v+', our map list '+p[2]+'. '+(d?'DIFFERENCE '+(d>0?'+':'')+d+'.<small>'+(d>0?d+' more on the ECHS site than in our list (new hospitals, or our list is missing some).':(-d)+' fewer on the ECHS site than in our list (removed, or our list has extra).')+' Copy the list from the ECHS site into Excel and choose it in step 3 to find which one.</small>':'SAME.')+'</div>'});
- if(any&&!diff)h+='<div class="small">Same numbers. Nothing more is needed. (A name, address or phone change does not change a count. To look for those too, choose the Excel files in step 3 anyway.)</div>';
+ [['Empanelled Hospitals','tEH',BASE.eh,'hospital','hospitals'],['Polyclinics','tPC',BASE.pc,'polyclinic','polyclinics']].forEach(function(p){var v=$(p[1]).value;if(v==='')return;any=true;var d=+v-p[2],m=Math.abs(d);if(d)diff=true;
+  h+='<div class="banner '+(d?'warn':'ok')+'">'+p[0]+': ECHS site '+v+', MY MAP '+p[2]+'. '+(d?'DIFFERENCE '+(d>0?'+':'-')+m+'.':'SAME.')+
+  (d?'<small>The ECHS site has <b>'+m+' '+(d>0?'MORE':'FEWER')+'</b> than my map.<br>Possible reason: '+(d>0?'a new '+p[3]+' was added on the ECHS site, or my map is missing one.':'a '+p[3]+' was removed from the ECHS site, or my map has one too many.')+'</small>'+
+  '<small><b>WHAT TO DO</b><br>1. On the ECHS site, copy the '+p[3]+' list of this Regional Centre into a new Excel file.<br>2. Come down to <b>Step 3</b> below, click the box and choose that Excel file.<br>3. Press <b>FIND WHAT CHANGED</b>. The page will show the name of the '+p[3]+'.</small>':'')+'</div>'});
+ if(any&&!diff)h+='<div class="small">Same numbers. Nothing more is needed. (A name, address or phone change does not change a count. To look for those too, choose the Excel files in Step 3 anyway.)</div>';
  el.innerHTML=h}
 function loadBase(c){BASE=null;$('cv').innerHTML='<span class="small">Reading our map list...</span>';
  Promise.all([fetchRows(c.file),fetchRows(c.pcfile)]).then(function(r){if($('rc').value!=c.code)return;BASE={eh:C.loadEH(r[0],[]).list.length,pc:C.loadPC(r[1],[]).list.length};
-  $('cv').innerHTML='<div class="small">Our map list for '+esc(c.name)+' has <b>'+BASE.eh+'</b> hospitals and <b>'+BASE.pc+'</b> polyclinics. Type the ECHS site numbers above.</div>';verdict()}).catch(function(e){$('cv').innerHTML='<div class="banner stop">'+esc(e.message)+'</div>'})}
+  $('cv').innerHTML='<div class="small">My map for '+esc(c.name)+' has <b>'+BASE.eh+'</b> empanelled hospitals and <b>'+BASE.pc+'</b> polyclinics. Type the ECHS site numbers above.</div>';verdict()}).catch(function(e){$('cv').innerHTML='<div class="banner stop">'+esc(e.message)+'</div>'})}
 $('tEH').oninput=$('tPC').oninput=function(){verdict()};
 function ready(){$('go').disabled=!($('rc').value&&FILES.length)}
 $('rc').onchange=function(){var c=CEN.filter(function(x){return x.code==$('rc').value})[0];if(c)loadBase(c);else{BASE=null;$('cv').innerHTML=''}$('basetxt').textContent=c?' Our map list: '+c.file+' + '+c.pcfile+' (updated '+c.updated+')':'';ready()};
