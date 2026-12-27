@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ECHS MAP - Change Finder v1.11</title>
+<title>ECHS MAP - Change Finder v1.12</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;color:#1b2430;font-size:16px}
 header{background:#0b2447;color:#fff;padding:16px 20px;border-bottom:5px solid #c9a227}
@@ -58,7 +58,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 
 <div id="out"></div>
 </main>
-<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.11</footer>
+<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.12</footer>
 <script src="../xlsx.full.min.js"></script><script src="core.js"></script>
 <script>
 var TEST=/[?&]test=1/.test(location.search),PFX=TEST?'../test/':'../';var C=ECHSCORE,CEN=[],FILES=[],$=function(i){return document.getElementById(i)};
@@ -127,7 +127,8 @@ $('go').onclick=function(){
  var c=CEN.filter(function(x){return x.code==$('rc').value})[0];if(!c)return;
  $('out').innerHTML='<div class="card">Working...</div>';
  var eh=FILES.filter(function(f){return f.kind=='eh'})[0],pc=FILES.filter(function(f){return f.kind=='pc'})[0];
- Promise.all([eh?fetchRows(c.file):null,pc?fetchRows(c.pcfile):null]).then(function(base){
+ TOWNW=[];Promise.all([eh?fetchRows(c.file):null,pc?fetchRows(c.pcfile):null,get(PFX+c.areas).then(function(r){return r.ok?r.text():''}).catch(function(){return ''})]).then(function(base){
+  var KW=townKeys(base[2]);
   var notes=[],stops=[],cautions=[],lines=[],all=[],cnt={};
   try{
    [['Hospital',eh,base[0],C.loadEH,'eh','tEH'],['Polyclinic',pc,base[1],C.loadPC,'pc','tPC']].forEach(function(p){
@@ -144,6 +145,7 @@ $('go').onclick=function(){
     if(p[4]=='eh'&&n.lastSerial!==null){var ls=parseInt(n.lastSerial,10);
      if(ls===n.list.length)lines.push(['g','The last Sr.No in the file ('+n.lastSerial+') equals the number of hospitals read.']);
      else lines.push(['a','The last Sr.No in the file is '+n.lastSerial+' but I read '+n.list.length+' hospitals. A serial number may be missing or repeated on the ECHS list, or a row has no name. Please look at it on the ECHS site.'])}
+    if(p[0]=='Polyclinic')ch.forEach(function(x){if(x.c=='NEW'||x.c=='ADDRESS CHANGED'){var ad=String(x.c=='NEW'?x.n:x.n).toUpperCase();if(!KW.some(function(k){return ad.indexOf(k)>=0}))TOWNW.push(x)}});
     all=all.concat(ch)});
    if(!all.length&&!stops.length)lines.push(['g','No difference found between the ECHS list and our map list.']);
    var tot=(cnt.Hospital?cnt.Hospital.old:0)+(cnt.Polyclinic?cnt.Polyclinic.old:0);
@@ -151,11 +153,14 @@ $('go').onclick=function(){
   }catch(e){if(e instanceof C.LayoutError)stops.push(e.message);else stops.push('Something unexpected went wrong: '+e.message)}
   notes.forEach(function(m){lines.push(['a',m])});
   show(c,all,cnt,lines,stops,cautions)}).catch(function(e){$('out').innerHTML='<div class="banner stop">STOP. '+esc(e.message)+'<small>Check the internet and try again.</small></div>'})};
+var TOWNW=[];
+function townKeys(t){var out=[],skip={MERGE:1,EXCLUDE:1,LANDLINE:1,STATE:1,PCTOWN:1,PC:1,PLACE:1};String(t||'').split(/\r?\n/).forEach(function(l,i){if(!i||!l.trim())return;var a=l.split(',');[a[0],a[1]].forEach(function(v,j){v=String(v||'').trim().toUpperCase();if(v.length>=3&&!(j==0&&skip[v]))out.push(v)})});return out}
 function show(c,all,cnt,lines,stops,cautions){var h='';cautions=cautions||[];
  if(stops.length){h+='<div class="banner stop">STOP. Do not use this list.<small>'+stops.map(esc).join('<br>')+'</small><small>Copy the list again from the ECHS site and run this again. Nothing is changed on the map.</small></div>'}
  else if(!all.length)h+='<div class="banner ok">NO CHANGE for '+esc(c.name)+'.<small>The ECHS list is the same as our map list (phone, address, email and names).</small></div>';
  else h+='<div class="banner warn">'+all.length+' CHANGE'+(all.length>1?'S':'')+' FOUND for '+esc(c.name)+'.<small>Read the list below. If it is what you expected, follow WHAT TO DO NEXT under the list.</small></div>';
  if(cautions.length&&!stops.length)h+='<div class="banner stop">CHECK BEFORE USE. The changes are shown below so you can see them, but do not send them for the map until this is sorted out.<small>'+cautions.map(esc).join('<br>')+'<br>Copy the list again from the ECHS site, check the number, and run again.</small></div>';
+ if(TOWNW.length&&!stops.length)h+='<div class="banner warn">TOWN IS ESSENTIAL. The ECHS polyclinic list gives no town column, so the town must be inside the address.<small>For these polyclinics I cannot find a town or PIN code that my map knows:<br>'+TOWNW.map(function(x){return '<b>'+esc(x.name)+'</b>: '+esc(x.n)}).join('<br>')+'<br>Before you send them to me, check the address on the ECHS site, and tell me the town (and PIN code if you can). Without the town the polyclinic cannot be placed on the map.</small></div>';
  var ks=Object.keys(cnt);
  if(ks.length){h+='<div class="card"><h2>Counts</h2><table><tr><th></th><th class="n">My map</th><th class="n">ECHS list now</th><th class="n">Difference</th><th>Where the difference comes from</th></tr>';
   ks.forEach(function(k){var x=cnt[k],d=x.now-x.old,oth=all.filter(function(y){return y.kind==k&&y.c!='NEW'&&y.c!='REMOVED'}).length;
