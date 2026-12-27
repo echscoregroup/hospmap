@@ -16,7 +16,7 @@ button:disabled{background:#d9d9d9;color:#888;border-color:#bbb;cursor:not-allow
 .box.nb{background:#fff!important;color:#000!important;border:3px solid var(--nc);box-shadow:0 0 0 3px var(--nc);font-weight:bold;z-index:20}body.fl .box.nb{animation:bd 1.2s infinite}@keyframes bd{50%{border-color:#000;box-shadow:0 0 0 3px #000}}
 #nb .nbn{background:#fff;color:#000;margin:6px 10px;padding:8px 12px;border:6px solid var(--nc);border-radius:8px;font-size:16px;line-height:1.5}
 .tg{display:inline-block;font-size:11px;font-weight:bold;border-radius:4px;padding:1px 5px;margin-left:5px;background:#e8b93c;color:#0b1f4b}#chg{font-size:13px}#chg div{background:#fff3c4;border-left:5px solid #d00;padding:4px 8px;margin:4px 0}
-:root{--nc:#e00000}</style></head><body>
+:root{--nc:#e00000}#pager button,#pager2 button,#pager3 button{background:#f5b800;color:#0b1f4b;border:2px solid #0b1f4b;border-radius:8px;padding:6px 14px;margin:2px 6px 2px 0;font-size:15px;font-weight:bold;cursor:pointer}#pager button:disabled,#pager2 button:disabled,#pager3 button:disabled{background:#e4e4e4;color:#888;border-color:#bbb;cursor:default}#pager3{margin-left:6px;white-space:nowrap}#pager3 button{padding:3px 8px;font-size:13px;margin:0 4px 0 0}#nh{font-size:14px}</style></head><body>
 <header><h1>Ex-Servicemen Contributory Health Scheme (ECHS)</h1><small id="ttl">Empanelled hospitals and polyclinics</small> &middot; <small><b>Positions approximate. Confirm the address before you travel.</b></small><br><small id="note"><b>Details are from the ECHS website. These may change at any time. Please confirm with echs.gov.in website.</b></small>
 <span id="pick" style="display:none"> Choose rc Excel, pc Excel AND areas csv together (hold Ctrl): <input type="file" id="f" multiple></span><br>
 <label>Regional Centre: <select id="rc"></select></label> <button id="mh">Hospitals</button><button id="mp">Polyclinics</button> <label>Town: <select id="pl"></select></label><select id="cat" style="display:none"></select><button id="loc">Display with respect to my location</button><button id="back" style="display:none">Back to town centre</button>
@@ -26,8 +26,8 @@ button:disabled{background:#d9d9d9;color:#888;border-color:#bbb;cursor:not-allow
 <div id="nb"></div>
 <div id="cp"></div>
 <div id="chg" style="padding:0 10px"></div>
-<div style="padding:10px"><b id="nh"></b><ol id="list"></ol><div id="pager2"></div></div>
-<p style="padding:0 10px"><small id="note2"><b>Details are from the ECHS website. These may change at any time. Please confirm with echs.gov.in website.</b></small></p><p style="padding:0 10px;color:#666"><small id="ver">Page v4.12</small></p>
+<div style="padding:10px"><b id="nh"></b> <span id="pager3" class="pgwrap"></span><ol id="list"></ol><div id="pager2"></div></div>
+<p style="padding:0 10px"><small id="note2"><b>Details are from the ECHS website. These may change at any time. Please confirm with echs.gov.in website.</b></small></p><p style="padding:0 10px;color:#666"><small id="ver">Page v4.13</small></p>
 <script>
 const C={MS:['Multi / Super speciality','#0b1f4b'],EY:['Eye','#0a6b4c'],DN:['Dental','#6b3fa0'],LB:['Lab / diagnostic','#9a4d00'],AY:['AYUSH','#47700c']};
 //P-START
@@ -123,7 +123,7 @@ function hl(){document.querySelectorAll('.sel').forEach(e=>e.classList.remove('s
 function select(k,from){selK=k;hl();if(from=='list'){const t=$('cp');t.scrollIntoView({behavior:'smooth',block:'nearest'})}else{const li=document.querySelector('#list li[data-k="'+k+'"]');if(li)li.scrollIntoView({behavior:'smooth',block:'center'})}}
 document.addEventListener('click',e=>{if(e.target.closest('a'))return;const li=e.target.closest('#list li');if(li&&li.dataset.k!==undefined)return select(+li.dataset.k,'list');const bx=e.target.closest('#cp .box');if(bx&&bx.dataset.k!==undefined)select(+bx.dataset.k,'box')});
 const PS=20;let catSel=null,page=0;
-const pager=t=>t>PS?`<button data-d="-1" ${page==0?'disabled':''}>Previous ${PS}</button> <button data-d="1" ${(page+1)*PS>=t?'disabled':''}>Next ${PS}</button>`:'';
+const pager=(t,sh)=>t>PS?`<button data-d="-1" ${page==0?'disabled':''}>${sh?'Prev':'Previous'} ${PS}</button> <button data-d="1" ${(page+1)*PS>=t?'disabled':''}>Next ${PS}</button>`:'';
 function show(){
  const t=$('pl').value,isP=mode=='P',noun=isP?'polyclinics':'hospitals';
  $('mh').style.background=isP?'#fff':'#e8b93c';$('mp').style.background=isP?'#e8b93c':'#fff';
@@ -141,7 +141,7 @@ function show(){
  if(page*PS>=total)page=0;
  const pg=sorted.slice(page*PS,page*PS+PS),a=pg.filter(h=>h.lat),f=page*PS+1,e=page*PS+pg.length;window.__a=a;pg.forEach((h,k)=>h.__k=k);selK=null;
  $('msg').innerHTML=total>PS?`Showing the nearest <b>${f} to ${e}</b> of <b>${total}</b> ${esc(what)} of ${esc(t)}, measured from the red dot (<b>${esc(ref)}</b>). ${e<total?`Click <b>Next ${PS}</b> to see the next set.`:'This is the last set.'}`:`Showing all <b>${total}</b> ${esc(what)} of ${esc(t)}, measured from the red dot (<b>${esc(ref)}</b>).`;
- $('pager').innerHTML=pager(total);$('pager2').innerHTML=pager(total);
+ $('pager').innerHTML=pager(total);$('pager2').innerHTML=pager(total);$('pager3').innerHTML=pager(total,1);
  $('cp').style.display='';compass(a,a.length);hl();
  $('nh').textContent=`${f} to ${e} of ${total} ${what}, nearest first`;$('list').start=f;
  $('list').innerHTML=pg.length?pg.map(isP?pcl:hosp).join(''):'<li>None found.</li>';
@@ -169,8 +169,8 @@ else(async()=>{try{const pm=(location.search.match(/[?&]centres=([A-Za-z0-9_.-]+
  const cs=rowsOf(await get(cf)).slice(1).filter(r=>r[0]);
  try{const cm=(location.search.match(/[?&]changes=([A-Za-z0-9_.-]+\.csv)/)||[])[1],chf=cm&&/^changes[A-Za-z0-9_.-]*\.csv$/.test(cm)?cm:'changes.csv';CHGALL=csvRows(new TextDecoder().decode(await get(chf))).slice(1).filter(r=>r[0]&&r[3]).map(r=>({rc:clean(r[0]),kind:clean(r[1]),change:clean(r[2]),name:clean(r[3]),town:clean(r[4]),date:clean(r[5]),old:clean(r[6]),nw:clean(r[7])}))}catch(e){CHGALL=[]}
  $('rc').innerHTML='<option value="">Choose a Regional Centre</option>'+cs.map((c,i)=>`<option value="${i}">${esc(c[1])}</option>`).join('');
- const go=async()=>{if($('rc').value===''){H=[];P=[];mode='H';useLoc=false;mine=null;$('pl').innerHTML='<option value="">Choose a town</option>';$('ttl').textContent='Empanelled hospitals and polyclinics';$('rep').textContent='';$('chg').innerHTML='';$('nb').innerHTML='';$('ver').textContent='Page v4.12';setNote('');show();return}const c=cs[$('rc').value];CHG=CHGALL.filter(x=>x.rc==clean(c[1]));$('ttl').textContent='Regional Centre '+c[1];mine=null;
-  start(await get(c[2]),c[5]?await get(c[5]):null,await get(c[3]),c[4],[c[6],c[7],c[8]]);$('ver').textContent='Page v4.12 | Hospitals: '+c[2]+(c[5]?' | Polyclinics: '+c[5]:'')+' | Updated '+c[4]};
+ const go=async()=>{if($('rc').value===''){H=[];P=[];mode='H';useLoc=false;mine=null;$('pl').innerHTML='<option value="">Choose a town</option>';$('ttl').textContent='Empanelled hospitals and polyclinics';$('rep').textContent='';$('chg').innerHTML='';$('nb').innerHTML='';$('ver').textContent='Page v4.13';setNote('');show();return}const c=cs[$('rc').value];CHG=CHGALL.filter(x=>x.rc==clean(c[1]));$('ttl').textContent='Regional Centre '+c[1];mine=null;
+  start(await get(c[2]),c[5]?await get(c[5]):null,await get(c[3]),c[4],[c[6],c[7],c[8]]);$('ver').textContent='Page v4.13 | Hospitals: '+c[2]+(c[5]?' | Polyclinics: '+c[5]:'')+' | Updated '+c[4]};
  $('rc').onchange=go;await go();
  if(/[?&]checkall/i.test(location.search)){const rows=[];for(const c of cs){try{start(await get(c[2]),c[5]?await get(c[5]):null,await get(c[3]),c[4],[c[6],c[7],c[8]]);const hp=H.filter(h=>h.lat).length,pp=P.filter(h=>h.lat).length,ok=H.length>0&&hp===H.length&&pp===P.length;rows.push([c[1],H.length,hp,P.length,pp,ok])}catch(e){rows.push([c[1],0,0,0,0,false])}}
   H=[];P=[];$('rc').value='';await go();
