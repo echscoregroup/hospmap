@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ECHS MAP - Change Finder v1.7</title>
+<title>ECHS MAP - Change Finder v1.8</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;color:#1b2430;font-size:16px}
 header{background:#0b2447;color:#fff;padding:16px 20px;border-bottom:5px solid #c9a227}
@@ -58,7 +58,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 
 <div id="out"></div>
 </main>
-<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.7</footer>
+<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.8</footer>
 <script src="../xlsx.full.min.js"></script><script src="core.js"></script>
 <script>
 var C=ECHSCORE,CEN=[],FILES=[],$=function(i){return document.getElementById(i)};
@@ -153,7 +153,7 @@ $('go').onclick=function(){
 function show(c,all,cnt,lines,stops,cautions){var h='';cautions=cautions||[];
  if(stops.length){h+='<div class="banner stop">STOP. Do not use this list.<small>'+stops.map(esc).join('<br>')+'</small><small>Copy the list again from the ECHS site and run this again. Nothing is changed on the map.</small></div>'}
  else if(!all.length)h+='<div class="banner ok">NO CHANGE for '+esc(c.name)+'.<small>The ECHS list is the same as our map list (phone, address, email and names).</small></div>';
- else h+='<div class="banner warn">'+all.length+' CHANGE'+(all.length>1?'S':'')+' FOUND for '+esc(c.name)+'.<small>Look at the list below. If it is what you expected, send me the same Excel file(s) with the Regional Centre name and I will put it on the map after your GO AHEAD.</small></div>';
+ else h+='<div class="banner warn">'+all.length+' CHANGE'+(all.length>1?'S':'')+' FOUND for '+esc(c.name)+'.<small>Read the list below. If it is what you expected, follow WHAT TO DO NEXT under the list.</small></div>';
  if(cautions.length&&!stops.length)h+='<div class="banner stop">CHECK BEFORE USE. The changes are shown below so you can see them, but do not send them for the map until this is sorted out.<small>'+cautions.map(esc).join('<br>')+'<br>Copy the list again from the ECHS site, check the number, and run again.</small></div>';
  var ks=Object.keys(cnt);
  if(ks.length){h+='<div class="card"><h2>Counts</h2><table><tr><th></th><th class="n">My map</th><th class="n">ECHS list now</th><th class="n">Difference</th><th>Where the difference comes from</th></tr>';
@@ -163,7 +163,7 @@ function show(c,all,cnt,lines,stops,cautions){var h='';cautions=cautions||[];
  if(!stops.length&&all.length){h+='<div class="card"><h2>What changed</h2><table><tr><th>Kind</th><th>Change</th><th>Name</th><th>Town</th><th>Earlier</th><th>Now</th><th>On the map for 30 days?</th></tr>';
   all.forEach(function(x){var m=(x.c=='NEW'||x.c=='RENAMED')?'Yes':'No. History Excel only';
    h+='<tr><td>'+x.kind+'</td><td><span class="t '+plain(x.c)+'">'+plain(x.c)+'</span><br><span class="small">'+esc(says(x))+'</span></td><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.town)+'</td><td>'+esc(x.o)+'</td><td>'+esc(x.n)+'</td><td>'+m+'</td></tr>'});
-  h+='</table><p class="small">A NEW in one Regional Centre and a REMOVED in another may be one hospital that moved. I check this against the other Regional Centres when you send me the files.</p>'+
+  h+='</table><div class="lockmsg" style="margin-top:12px;font-size:15px"><b>WHAT TO DO NEXT</b><br>1. Read every line above. Each one must be what you expected.<br>2. Click the button below. It saves this list as an Excel file on your computer. This is your record of the check.<br>3. Send me, in the chat, the same ECHS Excel file(s) you uploaded in Step 3, with the Regional Centre name. I put the changes on the map only after you say GO AHEAD.<br><span class="small">Note: if a hospital shows as NEW in one Regional Centre and REMOVED in another, it may be one hospital that moved. I check this when you send the files.</span></div>'+
   '<p><button class="sec" id="dl">Download this change list as Excel</button></p></div>'}
  h+='<div class="card"><h2>Checks</h2><ul class="ck">'+lines.map(function(l){return '<li class="'+l[0]+'">'+esc(l[1])+'</li>'}).join('')+(stops.concat(cautions).map(function(m){return '<li class="r">'+esc(m)+'</li>'}).join(''))+'</ul></div>';
  $('out').innerHTML=h;RESULT={c:c,all:all};
