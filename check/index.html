@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ECHS MAP - Change Finder v1.4</title>
+<title>ECHS MAP - Change Finder v1.5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;color:#1b2430;font-size:16px}
 header{background:#0b2447;color:#fff;padding:16px 20px;border-bottom:5px solid #c9a227}
@@ -41,7 +41,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 <main>
 <div class="card"><h2><span class="step">1</span>Which Regional Centre?</h2>
 <select id="rc"><option value="">Loading the list...</option></select>
-<span class="small" id="basetxt"></span></div>
+<div id="basetxt" class="small"></div></div>
 
 <div class="card"><h2><span class="step">2</span>Type the two numbers you see on the ECHS site for this Regional Centre</h2>
 <div class="row"><label>Empanelled Hospitals: last Sr.No at the bottom of the list <input type="number" id="tEH" min="0"></label>
@@ -58,7 +58,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 
 <div id="out"></div>
 </main>
-<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.4</footer>
+<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.5</footer>
 <script src="../xlsx.full.min.js"></script><script src="core.js"></script>
 <script>
 var C=ECHSCORE,CEN=[],FILES=[],$=function(i){return document.getElementById(i)};
@@ -86,10 +86,10 @@ function verdict(){var el=$('cv');if(!BASE){el.innerHTML='';NEED={eh:false,pc:fa
  el.innerHTML=h;lock()}
 function loadBase(c){BASE=null;$('cv').innerHTML='<span class="small">Reading our map list...</span>';
  Promise.all([fetchRows(c.file),fetchRows(c.pcfile)]).then(function(r){if($('rc').value!=c.code)return;BASE={eh:C.loadEH(r[0],[]).list.length,pc:C.loadPC(r[1],[]).list.length};
-  $('cv').innerHTML='<div class="small">My map for '+esc(c.name)+' has <b>'+BASE.eh+'</b> empanelled hospitals and <b>'+BASE.pc+'</b> polyclinics. Type the ECHS site numbers above.</div>';verdict()}).catch(function(e){$('cv').innerHTML='<div class="banner stop">'+esc(e.message)+'</div>'})}
+  $('basetxt').innerHTML='<div style="margin-top:10px;font-size:17px"><b>My map for '+esc(c.name)+' has: '+BASE.eh+' Empanelled Hospitals and '+BASE.pc+' Polyclinics.</b></div><div class="small">(from '+esc(c.file)+' and '+esc(c.pcfile)+', updated '+esc(c.updated)+')</div>';$('cv').innerHTML='';verdict()}).catch(function(e){$('cv').innerHTML='<div class="banner stop">'+esc(e.message)+'</div>'})}
 $('tEH').oninput=$('tPC').oninput=function(){verdict()};
 function ready(ok){var on=!!BASE;$('gocard').className='card'+(on?'':' lock');$('go').disabled=!($('rc').value&&on&&ok)}
-$('rc').onchange=function(){NEED={eh:false,pc:false};var c=CEN.filter(function(x){return x.code==$('rc').value})[0];if(c)loadBase(c);else{BASE=null;$('cv').innerHTML=''}$('basetxt').textContent=c?' My map list: '+c.file+' + '+c.pcfile+' (updated '+c.updated+')':'';ready()};
+$('rc').onchange=function(){NEED={eh:false,pc:false};var c=CEN.filter(function(x){return x.code==$('rc').value})[0];if(c)loadBase(c);else{BASE=null;$('cv').innerHTML=''}if(!c)$('basetxt').textContent='';else $('basetxt').textContent='Reading my map...';ready()};
 $('drop').onclick=function(){$('files').click()};
 $('drop').ondragover=function(e){e.preventDefault();this.className='drop on'};$('drop').ondragleave=function(){this.className='drop'};
 $('drop').ondrop=function(e){e.preventDefault();this.className='drop';take(e.dataTransfer.files)};
