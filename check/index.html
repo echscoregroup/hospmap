@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ECHS MAP - Change Finder v1.6</title>
+<title>ECHS MAP - Change Finder v1.7</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;color:#1b2430;font-size:16px}
 header{background:#0b2447;color:#fff;padding:16px 20px;border-bottom:5px solid #c9a227}
@@ -58,7 +58,7 @@ footer{text-align:center;font-size:12px;color:#5a6577;padding:16px}
 
 <div id="out"></div>
 </main>
-<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.6</footer>
+<footer>&copy; 2026 Cdr V K Santhanam (Retd). Original work. No copying, editing or reuse without written permission. ECHS hospital and polyclinic data belongs to ECHS.<br>Change Finder v1.7</footer>
 <script src="../xlsx.full.min.js"></script><script src="core.js"></script>
 <script>
 var C=ECHSCORE,CEN=[],FILES=[],$=function(i){return document.getElementById(i)};
@@ -127,7 +127,7 @@ $('go').onclick=function(){
  $('out').innerHTML='<div class="card">Working...</div>';
  var eh=FILES.filter(function(f){return f.kind=='eh'})[0],pc=FILES.filter(function(f){return f.kind=='pc'})[0];
  Promise.all([eh?fetchRows(c.file):null,pc?fetchRows(c.pcfile):null]).then(function(base){
-  var notes=[],stops=[],lines=[],all=[],cnt={};
+  var notes=[],stops=[],cautions=[],lines=[],all=[],cnt={};
   try{
    [['Hospital',eh,base[0],C.loadEH,'eh','tEH'],['Polyclinic',pc,base[1],C.loadPC,'pc','tPC']].forEach(function(p){
     if(!p[1])return;var o=p[3](p[2],notes),n=p[3](p[1].rows,notes),ch=C.compare(o.list,n.list),typed=$(p[5]).value;
@@ -136,8 +136,10 @@ $('go').onclick=function(){
     var nw=ch.filter(function(x){return x.c=='NEW'}).length,rm=ch.filter(function(x){return x.c=='REMOVED'}).length;
     cnt[p[0]]={old:o.list.length,now:n.list.length,nw:nw,rm:rm,last:n.lastSerial,typed:typed};
     lines.push([n.list.length==o.list.length?'g':'a',(p[0]=='Hospital'?'Empanelled Hospital':'Polyclinic')+' list read: '+n.list.length+' entries (my map has '+o.list.length+').']);
-    if(typed!==''){if(+typed===n.list.length)lines.push(['g','The count you typed for '+p[0].toLowerCase()+'s ('+typed+') matches the rows in the file.']);
-     else stops.push('You typed '+typed+' for '+p[0].toLowerCase()+'s on the ECHS site, but the file has '+n.list.length+' entries. The copy may be incomplete or have extra rows. Copy the list again.')}
+    if(typed!==''){var tl=n.lastSerial!==null&&+typed===parseInt(n.lastSerial,10),nm=p[0].toLowerCase()+'s';
+     if(+typed===n.list.length)lines.push(['g','The count you typed for '+nm+' ('+typed+') matches the rows in the file.']);
+     else if(tl)lines.push(['a','You typed '+typed+' for '+nm+'. That is the last Sr.No in the file, but I read '+n.list.length+' entries with a name. A serial number is missing or repeated, or a row has no name. The changes are shown below.']);
+     else cautions.push('You typed '+typed+' for '+nm+' on the ECHS site, but the file has '+n.list.length+' entries. The copy may be incomplete or have extra rows, or the number typed is wrong.')}
     if(p[4]=='eh'&&n.lastSerial!==null){var ls=parseInt(n.lastSerial,10);
      if(ls===n.list.length)lines.push(['g','The last Sr.No in the file ('+n.lastSerial+') equals the number of hospitals read.']);
      else lines.push(['a','The last Sr.No in the file is '+n.lastSerial+' but I read '+n.list.length+' hospitals. A serial number may be missing or repeated on the ECHS list, or a row has no name. Please look at it on the ECHS site.'])}
@@ -147,11 +149,12 @@ $('go').onclick=function(){
    if(all.length>0.3*Math.max(1,tot))stops.push('Too many changes found ('+all.length+'). This usually means the file layout changed or the copy is wrong, not the hospitals.');
   }catch(e){if(e instanceof C.LayoutError)stops.push(e.message);else stops.push('Something unexpected went wrong: '+e.message)}
   notes.forEach(function(m){lines.push(['a',m])});
-  show(c,all,cnt,lines,stops)}).catch(function(e){$('out').innerHTML='<div class="banner stop">STOP. '+esc(e.message)+'<small>Check the internet and try again.</small></div>'})};
-function show(c,all,cnt,lines,stops){var h='';
+  show(c,all,cnt,lines,stops,cautions)}).catch(function(e){$('out').innerHTML='<div class="banner stop">STOP. '+esc(e.message)+'<small>Check the internet and try again.</small></div>'})};
+function show(c,all,cnt,lines,stops,cautions){var h='';cautions=cautions||[];
  if(stops.length){h+='<div class="banner stop">STOP. Do not use this list.<small>'+stops.map(esc).join('<br>')+'</small><small>Copy the list again from the ECHS site and run this again. Nothing is changed on the map.</small></div>'}
  else if(!all.length)h+='<div class="banner ok">NO CHANGE for '+esc(c.name)+'.<small>The ECHS list is the same as our map list (phone, address, email and names).</small></div>';
  else h+='<div class="banner warn">'+all.length+' CHANGE'+(all.length>1?'S':'')+' FOUND for '+esc(c.name)+'.<small>Look at the list below. If it is what you expected, send me the same Excel file(s) with the Regional Centre name and I will put it on the map after your GO AHEAD.</small></div>';
+ if(cautions.length&&!stops.length)h+='<div class="banner stop">CHECK BEFORE USE. The changes are shown below so you can see them, but do not send them for the map until this is sorted out.<small>'+cautions.map(esc).join('<br>')+'<br>Copy the list again from the ECHS site, check the number, and run again.</small></div>';
  var ks=Object.keys(cnt);
  if(ks.length){h+='<div class="card"><h2>Counts</h2><table><tr><th></th><th class="n">My map</th><th class="n">ECHS list now</th><th class="n">Difference</th><th>Where the difference comes from</th></tr>';
   ks.forEach(function(k){var x=cnt[k],d=x.now-x.old,oth=all.filter(function(y){return y.kind==k&&y.c!='NEW'&&y.c!='REMOVED'}).length;
@@ -162,7 +165,7 @@ function show(c,all,cnt,lines,stops){var h='';
    h+='<tr><td>'+x.kind+'</td><td><span class="t '+plain(x.c)+'">'+plain(x.c)+'</span><br><span class="small">'+esc(says(x))+'</span></td><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.town)+'</td><td>'+esc(x.o)+'</td><td>'+esc(x.n)+'</td><td>'+m+'</td></tr>'});
   h+='</table><p class="small">A NEW in one Regional Centre and a REMOVED in another may be one hospital that moved. I check this against the other Regional Centres when you send me the files.</p>'+
   '<p><button class="sec" id="dl">Download this change list as Excel</button></p></div>'}
- h+='<div class="card"><h2>Checks</h2><ul class="ck">'+lines.map(function(l){return '<li class="'+l[0]+'">'+esc(l[1])+'</li>'}).join('')+(stops.length?stops.map(function(m){return '<li class="r">'+esc(m)+'</li>'}).join(''):'')+'</ul></div>';
+ h+='<div class="card"><h2>Checks</h2><ul class="ck">'+lines.map(function(l){return '<li class="'+l[0]+'">'+esc(l[1])+'</li>'}).join('')+(stops.concat(cautions).map(function(m){return '<li class="r">'+esc(m)+'</li>'}).join(''))+'</ul></div>';
  $('out').innerHTML=h;RESULT={c:c,all:all};
  if($('dl'))$('dl').onclick=function(){var d=new Date(),p=function(n){return ('0'+n).slice(-2)},ds=p(d.getDate())+p(d.getMonth()+1)+d.getFullYear();
   var rows=[['Date','Regional Centre','Kind','Change','Name','Town','Earlier','Now']].concat(RESULT.all.map(function(x){return [ds,RESULT.c.name,x.kind,plain(x.c),x.name,x.town,x.o,x.n]}));
