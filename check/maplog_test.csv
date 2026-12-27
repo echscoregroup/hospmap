@@ -1,3 +1,3 @@
 date,code,rc,summary,hospital_file,polyclinic_file,check_no
-27-12-2026,blr,Bangalore,"TEST RUN (hidden test map only): Hospitals 2 new, 2 removed, 2 renamed, 7 detail changes (3 address, 2 phone, 2 email). Polyclinics no change.",test/rc_blr_v1.1.xlsx,,BLR-27122026-01
+27-12-2026,blr,Bangalore,"TEST RUN (hidden test map only): Hospitals 2 new, 2 removed, 2 renamed, 7 detail changes (3 address, 2 phone, 2 email). Polyclinics 1 new, 2 removed, 2 renamed, 3 detail changes (1 address, 1 email, 1 phone).",test/rc_blr_v1.1.xlsx,test/pc_blr_v1.1.xlsx,BLR-27122026-01
 20-12-2026,amb,Ambala,"TEST ENTRY: Hospitals 1 new. Polyclinics no change.",rc_amb_v1.0.xlsx,,AMB-20122026-01
